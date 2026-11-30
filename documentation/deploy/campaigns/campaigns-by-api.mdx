@@ -322,6 +322,12 @@ Body fields of `POST /campaign/make-call-async`:
     <ResponseField name="call_time.scheduled_at" type="string | null">
       Optional ISO 8601 date and time for a scheduled call, read in `call_time.timezone`.
     </ResponseField>
+    <ResponseField name="call_validity_hours" type="number">
+      Optional. Hours each call may wait to be dialled, counted from the campaign start. A call not placed by then is cancelled with sub-status `DEADLINE_PASSED`. With `call_deadline` too, the earlier one applies.
+    </ResponseField>
+    <ResponseField name="call_deadline" type="string">
+      Optional. ISO 8601 time after which no call of the campaign is dialled, read as UTC without an offset. Must be in the future (`422`) and after the campaign start (`400`).
+    </ResponseField>
   </Expandable>
 </ResponseField>
 <ResponseField name="call_slots" type="object">

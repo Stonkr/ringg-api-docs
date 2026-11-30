@@ -64,7 +64,7 @@ The limit counts calls to the same person across every [agent](/documentation/bu
 
 | Call from | Deadline |
 |---|---|
-| A campaign | The campaign's end time; extending the campaign extends it |
+| A campaign | The campaign's end time; extending the campaign extends it. If the campaign sets `call_deadline` or `call_validity_hours`, whichever comes first |
 | The API | `call_deadline` or `call_validity_hours`, whichever comes first |
 | A workflow call step | The end time of the workflow campaign that started the run; none for other runs |
 

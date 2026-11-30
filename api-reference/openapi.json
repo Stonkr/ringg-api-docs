@@ -5994,10 +5994,12 @@
                   },
                   "call_config": {
                     "type": "string",
-                    "description": "(Required) JSON string of call configuration",
+                    "description": "(Required) JSON string of call configuration. Optional keys `call_validity_hours` (number of hours, greater than 0) and `call_deadline` (ISO 8601 time) give every call of the campaign a deadline: a call still waiting to be dialled after it ends as cancelled with sub-status `DEADLINE_PASSED` instead of being dialled. `call_validity_hours` counts from the campaign start. When both are sent, the earlier deadline wins. Leave both out for no deadline. A `call_deadline` that has already passed or is not after `campaign_start_time`, or a `call_validity_hours` of 0 or less, returns 400.",
                     "example": {
                       "idle_timeout_warning": 10,
-                      "max_call_length": 300
+                      "max_call_length": 300,
+                      "call_validity_hours": 6,
+                      "call_deadline": "2026-10-18T20:00:00+05:30"
                     }
                   },
                   "country_code": {
@@ -10520,6 +10522,19 @@
                             "example": null
                           }
                         }
+                      },
+                      "call_validity_hours": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "description": "(Optional) How long each call of the campaign may keep waiting to be dialled, in hours, counted from the campaign start (or from when calls are created, if the start has passed). A call still waiting after that ends as cancelled with sub-status `DEADLINE_PASSED` instead of being dialled. When `call_deadline` is also sent, the earlier deadline wins. Leave out for no deadline.",
+                        "example": 6
+                      },
+                      "call_deadline": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "(Optional) Absolute time after which no call of the campaign is dialled, ISO 8601 (for example `2026-10-18T20:00:00+05:30`). A time without an offset is read as UTC. Calls still waiting then end as cancelled with sub-status `DEADLINE_PASSED`. A time that has already passed returns 422; one that is not after the campaign start returns 400.",
+                        "example": "2026-10-18T20:00:00+05:30"
                       }
                     }
                   },
@@ -10692,7 +10707,9 @@
                         "retry_busy": 30,
                         "retry_not_picked": 30,
                         "retry_failed": 30
-                      }
+                      },
+                      "call_validity_hours": 6,
+                      "call_deadline": "2026-10-18T18:00:00+05:30"
                     }
                   }
                 }
