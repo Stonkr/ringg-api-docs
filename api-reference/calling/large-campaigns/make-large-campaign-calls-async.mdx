@@ -15,10 +15,11 @@ Call it once the [upload status](/api-reference/calling/large-campaigns/get-larg
 
 `country_code` must be the same dialling code as the upload. Send exactly one of `from_numbers` or `number_pool_id`: both, or neither, returns `422`. `from_numbers` takes workspace number IDs from [List workspace numbers](/api-reference/inventory/numbers/get-workspace-numbers); a number that is not in the workspace makes the campaign `failed` after launch. `campaign_start_time` and `campaign_end_time` (`DD/MM/YYYY, HH:MM`) are required unless `call_slots` is sent, and go together. `email_completion_user_ids` are workspace user IDs from [List workspace users](/api-reference/account/list-workspace-users), emailed when the campaign completes.
 
-`call_config` has two parts:
+`call_config` has these parts:
 
 - `call_time`: `call_start_time` and `call_end_time` (`HH:MM`, defaults `09:00` and `21:00`) and `timezone` (default `Asia/Kolkata`) set the daily calling hours. They replace the agent's calling window for this campaign. `scheduled_at` (ISO 8601, in that timezone) schedules the start.
 - `call_retry_config`: `retry_count` (default `0`, so leaving the block out means no retries) and the wait in minutes before retrying a busy (`retry_busy`), unanswered (`retry_not_picked`) or failed (`retry_failed`) call, each defaulting to `30`.
+- `call_validity_hours` and `call_deadline` (both optional): a deadline for every call of the campaign. `call_validity_hours` counts from the campaign start; `call_deadline` is an ISO 8601 time, read as UTC without an offset. A call not placed by its deadline is cancelled with sub-status `DEADLINE_PASSED`; when both are sent, the earlier one applies. A `call_deadline` that has already passed returns `422`, and one that is not after the campaign start returns `400`.
 
 ```bash
 curl --request POST "https://prod-api.ringg.ai/ca/api/v0/campaign/make-call-async" \

@@ -42,6 +42,21 @@ Rahul Verma,9876540123,1200,15 October
 }
 ```
 
+`call_config` can also give every call of the campaign a deadline, the same fields an [individual call](/api-reference/calling/individual-calls/initiate-individual-call#call-limits-and-deadlines) takes. Both are optional:
+
+- `call_validity_hours`: hours each call may wait to be dialled, counted from the campaign start.
+- `call_deadline`: an ISO 8601 time after which no call is dialled, for example `2026-10-18T18:00:00+05:30`. A time without an offset is read as UTC.
+
+A call not placed by its deadline is cancelled with sub-status `DEADLINE_PASSED`. When both are sent, the earlier deadline applies; without either, calls have no deadline. A `call_deadline` that has already passed or is not after `campaign_start_time`, or a `call_validity_hours` of 0 or less, returns `400`.
+
+```json
+{
+  "call_time": { "call_start_time": "09:00", "call_end_time": "18:00", "timezone": "Asia/Kolkata" },
+  "call_validity_hours": 6,
+  "call_deadline": "2026-10-18T18:00:00+05:30"
+}
+```
+
 ## Response
 
 ```json
