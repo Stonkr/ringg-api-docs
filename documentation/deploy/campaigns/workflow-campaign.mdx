@@ -1,7 +1,7 @@
 ---
 title: "Workflow campaign"
 sidebarTitle: "Workflow campaign"
-description: "Run a published Ringg AI workflow over a calling list: create a campaign of type Workflow, pick the workflow, upload the CSV, go live and follow runs in Logs."
+description: "Run a published Ringg AI workflow over a list: create a Workflow campaign in the dashboard or by API, set calling windows and transliteration, and follow runs in Logs."
 related:
   - "Workflows": /documentation/build-agents/workflows/overview
   - "Build a workflow": /documentation/build-agents/workflows/build-a-workflow
@@ -24,15 +24,163 @@ Set **Campaign type** to **Workflow** to start one run of a published [workflow]
     In **Select workflow**, choose an Active workflow. Others show, for example, "Draft — publish the workflow to use it here". Not active yet? [Publish it](/documentation/build-agents/workflows/test-and-publish#publish-and-versions).
   </Step>
   <Step title="Upload the list">
-    Under **How should this workflow start?**, keep **File upload** (**Webhook URL** and **Event trigger** are marked **Coming soon**) and drop a CSV (up to 20 MB, [format](/documentation/deploy/campaigns/calling-list)). Check **Phone number column** (required) and **Name column** (optional), and pick a **Country code**, "Applied to numbers without a + prefix" ([country code rules](/documentation/deploy/campaigns/calling-list#phone-numbers-and-country-code)). Under **Map workflow variables to CSV columns**, columns named like a variable are matched for you.
+    Under **How should this workflow start?**, keep **File upload** (**Webhook URL** and **Event trigger** are marked **Coming soon**) and drop a CSV (up to 20 MB, [format](/documentation/deploy/campaigns/calling-list)). Check **Phone number column** (required) and **Name column** (optional), and pick a **Country code**, "Applied to numbers without a + prefix" ([country code rules](/documentation/deploy/campaigns/calling-list#phone-numbers-and-country-code)). Under **Map workflow variables to CSV columns**, columns named like a variable are matched for you. To have names and other values read in the agent's script, tick them in the **Transliteration** card (see [Transliteration](#transliteration)).
   </Step>
   <Step title="Choose when it starts">
-    Click **Next**. Choose **Start immediately** or **Schedule for later** (timezone, date and time). The **Calling hours & retries** card shows what the Agent blocks will use: those come from the workflow, not the campaign.
+    Click **Next**. Choose **Start immediately** or **Schedule for later** (timezone, date and time). The **Calling hours & retries** card shows what the Agent blocks will use: those come from the workflow, not the campaign. To narrow them for this campaign, turn on **Limit to calling windows**, set the timezone and the **End date & time**, and click **Edit** next to **Calling windows** (see [Calling windows](#calling-windows)).
   </Step>
   <Step title="Go live">
     Check **Ready to go live**, then click **Go live** (or **Schedule campaign**). Rows without a phone number are skipped.
     <Check>You see "Workflow campaign is live" with the number of runs started, or "Workflow campaign scheduled". Duplicate phone numbers are skipped, and the toast says how many.</Check>
   </Step>
 </Steps>
+
+## Calling windows
+
+**Limit to calling windows** (off by default) restricts when this campaign's calls go out. The editor works like the one on [other campaigns](/documentation/deploy/campaigns/create-a-campaign#calling-windows-rules). Through the API it is `call_slots`.
+
+- A call goes out only when both a campaign window and the Agent block's own calling hours allow it. A window entirely outside a block's hours never dials from that block.
+- Only calls are restricted, including their retries. WhatsApp, Action and wait blocks run as usual, and a callback the contact asked for is placed at the time they asked.
+- If a Call block waits for the call to finish, the blocks after it wait too. If it doesn't wait, they run straight away, possibly before the call is placed.
+- A call still not placed when the last window closes fails with sub-status `CAMPAIGN_TIME_EXCEEDED`, and the run continues with that result. If the window closes outside the block's calling hours, this happens at the block's next calling time.
+- The campaign is not marked completed while windows remain and a call is still waiting.
+- The last window must end within 30 days of the campaign start, because a workflow run lasts at most 30 days.
+- Calling windows can't be changed after the campaign is created.
+
+## Transliteration
+
+**Transliteration** rewrites lead values in the agent's script before the workflow runs, so `Rahul` is read as `राहुल` by a Hindi agent. Tick **Contact name** or any workflow variable. The target language is the one the workflow's Agent blocks speak; if they speak different languages, or none that can be transliterated into, you pick it under **Target language**.
+
+- The converted value replaces the original everywhere in the run: the call, later blocks such as WhatsApp and Action, and the contact's saved details.
+- The original stays available as `original_<variable>`, for example `{{original_company}}`. Use it where you need the English spelling, such as a CRM update.
+- A value already in the target script, or one that can't be converted, is left as it is and gets no `original_` variable. In a campaign, a contact whose name fails conversion can occasionally be dropped; these are counted as invalid rows.
+- Phone numbers are never converted.
+- Only transliteration is applied. The agent's other [smart formatter](/documentation/build-agents/test-and-improve/test-an-agent) settings, such as extracting the first name, don't apply to workflow campaigns or workflow triggers.
+
+## With the API
+
+Send requests to `https://prod-api.ringg.ai/ca/api/v0` with the header `X-API-KEY: $RINGG_API_KEY` ([API key](/documentation/manage-account/api-key)). The workflow must be published. Its ID is in the address bar of the workflow editor.
+
+### Start a workflow campaign
+
+`POST /workflow/{workflow_id}/campaign` takes the leads as JSON and starts one run per lead.
+
+```bash
+curl --request POST "https://prod-api.ringg.ai/ca/api/v0/workflow/$WORKFLOW_ID/campaign" \
+  --header "X-API-KEY: $RINGG_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "campaign_name": "December renewals",
+    "leads": [
+      {
+        "mobile_number": "+919876543210",
+        "name": "Rahul",
+        "custom_args": { "callee_name": "Rahul", "callee_number": "+919876543210", "company": "Acme" }
+      }
+    ],
+    "transliterate_fields": ["callee_name", "company"],
+    "transliteration_language": "hi-IN",
+    "timezone": "Asia/Kolkata",
+    "call_slots": {
+      "mode": "weekly",
+      "until": "20/12/2026, 19:00",
+      "windows": [{ "days": ["mon", "tue", "wed", "thu", "fri"], "start": "10:00", "end": "13:00" }]
+    }
+  }'
+```
+
+<ResponseField name="campaign_name" type="string" required>
+  Name shown in Campaigns.
+</ResponseField>
+<ResponseField name="leads" type="object[]" required>
+  One object per contact: `mobile_number` (required), `name`, and `custom_args` with the workflow's variables, including `callee_name` and `callee_number`. Duplicate numbers are skipped.
+</ResponseField>
+<ResponseField name="start_time" type="string">
+  ISO 8601 time to start, for example `2026-12-05T10:00:00+05:30`. Without an offset it is read as UTC. Omit, or send a past time, to start now.
+</ResponseField>
+<ResponseField name="call_slots" type="object">
+  [Calling windows](#calling-windows), in the same two shapes as [large campaigns](/api-reference/calling/large-campaigns/make-large-campaign-calls-async): `absolute` with `intervals`, or `weekly` with `until` and `windows`. Times are `DD/MM/YYYY, HH:MM` (windows `HH:MM`), read in `timezone`. Each slot lasts 1 minute to 24 hours, none may be in the past, the last must end at least 5 minutes from now, every slot must end after a future `start_time`, and overlapping slots are merged, up to 100 in all.
+</ResponseField>
+<ResponseField name="timezone" type="string">
+  IANA timezone for `call_slots`. Required when you send `call_slots`.
+</ResponseField>
+<ResponseField name="transliterate_fields" type="string[]">
+  `callee_name` and/or names of the workflow's variables.
+</ResponseField>
+<ResponseField name="transliteration_language" type="string">
+  `hi-IN`, `ta-IN`, `te-IN`, `kn-IN`, `ml-IN`, `od-IN`, `pa-IN`, `ar-AE`, `ms-MY`, `zh-CN`, `my-MM`, `en-IN` or `en-US`. Defaults to the language of the first Agent block's agent. A campaign converts each lead into one language.
+</ResponseField>
+<ResponseField name="call_validity_hours" type="number">
+  Hours each call may wait to be dialled, counted from when the call is created. A call not placed by then is cancelled with sub-status `DEADLINE_PASSED`, even if a calling window opens later.
+</ResponseField>
+<ResponseField name="call_deadline" type="string">
+  ISO 8601 time after which no call of the campaign is dialled, read as UTC without an offset. Must be in the future (`422`) and after the campaign start (`400`). With `call_validity_hours` or an Agent block's own deadline, the earliest applies.
+</ResponseField>
+<ResponseField name="email_completion_user_ids" type="string[]">
+  Workspace members to email when the campaign completes.
+</ResponseField>
+
+The response returns before the leads are processed. `call_slots` (as stored, in UTC) and `transliteration` appear only when you send them.
+
+```json
+{
+  "bulk_list_id": "123e4567-e89b-12d3-a456-426614174000",
+  "leads_received": 1,
+  "status": "processing",
+  "transliteration": { "fields": ["callee_name", "company"], "language": "hi-IN" },
+  "call_slots": [{ "start": "2026-12-07T04:30:00+00:00", "end": "2026-12-07T07:30:00+00:00" }]
+}
+```
+
+`status` is `scheduled` for a future `start_time`. Poll `GET /campaign/upload-status/{bulk_list_id}` until the campaign is `ongoing`; a large list that is being transliterated can stay `processing` for several minutes.
+
+### Trigger a single run
+
+`POST /workflow/{workflow_id}/trigger` starts one run now, with the same two transliteration fields.
+
+```bash
+curl --request POST "https://prod-api.ringg.ai/ca/api/v0/workflow/$WORKFLOW_ID/trigger" \
+  --header "X-API-KEY: $RINGG_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "input_variables": { "callee_name": "Rahul", "callee_number": "+919876543210", "company": "Acme" },
+    "transliterate_fields": ["callee_name", "company"],
+    "transliteration_language": "hi-IN"
+  }'
+```
+
+<ResponseField name="input_variables" type="object">
+  Values for the workflow's variables.
+</ResponseField>
+<ResponseField name="transliterate_fields" type="string[]">
+  `callee_name` and/or names of the workflow's variables.
+</ResponseField>
+<ResponseField name="transliteration_language" type="string">
+  Same codes as for campaigns. Defaults to the language of the first Agent block's agent.
+</ResponseField>
+<ResponseField name="scheduled_at" type="string">
+  ISO 8601 time for the run to begin, at most 29 days ahead. Omit to start now.
+</ResponseField>
+<ResponseField name="timezone" type="string" default="Asia/Kolkata">
+  Timezone for a `scheduled_at` sent without an offset.
+</ResponseField>
+
+```json
+{
+  "run_id": "123e4567-e89b-12d3-a456-426614174000",
+  "started": true,
+  "version_id": "9b2f4c1a-5d3e-4f7a-8c6b-1a2d3e4f5a6b",
+  "scheduled_at": null,
+  "transliteration": { "fields": ["callee_name", "company"], "language": "hi-IN" }
+}
+```
+
+Here the conversion happens during the request, with a limit of about 2 seconds. If it fails or takes longer, the run starts with the original values and the response does not say so. `transliteration` shows what you asked for, not what changed.
+
+Calling windows are a campaign setting: the trigger does not take `call_slots`.
+
+### Errors
+
+Nothing is created when a request is rejected. `400` covers an unpublished workflow, a variable or language that can't be transliterated, calling slots that break the rules above, `call_slots` without `timezone`, and a `call_deadline` that is not after the start. A `call_slots` object with the wrong shape, a `call_deadline` that has passed, or a missing required workflow variable on the trigger, returns `422`. An unknown workflow, or an email recipient who isn't a workspace member, returns `404`. The trigger returns `502` if the run could not be started.
 
 <RelatedTopics items={[["Workflows", "/documentation/build-agents/workflows/overview"], ["Build a workflow", "/documentation/build-agents/workflows/build-a-workflow"], ["Test and publish a workflow", "/documentation/build-agents/workflows/test-and-publish"], ["Workflow block reference", "/documentation/build-agents/workflows/block-reference"], ["Workflow runs in Logs", "/documentation/monitor/logs#workflow-runs"]]} />
