@@ -31,6 +31,8 @@ import { RelatedTopics } from "/snippets/related-topics.mdx";
 A test run is not a simulation: it places real calls with the values you typed, charged like any other call. Each call follows its Agent block's call window and retries, so a test started outside the window waits for it to open. A test run may call from a Ringg test number. An Await block in the path holds the run for its full wait.
 </Warning>
 
+When the first block is a WhatsApp step, **Start a test run** reads "The first step sends its WhatsApp template to the number in callee_number." For a workflow that [starts from inbound calls](/documentation/build-agents/workflows/build-a-workflow#choose-what-starts-the-workflow) with **Outbound** also on, it reads "The test dials out from the first block's caller numbers or number pool instead of waiting for an inbound call. Inbound calls start runs only on the published version." With **Inbound** alone there is no **Test** button: publish, then call the agent's number or, for a WhatsApp first step, message it (scan the QR code on the step). The run appears in [**Logs → Workflows**](/documentation/monitor/logs#workflow-runs).
+
 ## Publish and versions
 
 <Steps>

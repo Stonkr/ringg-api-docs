@@ -69,6 +69,10 @@ The call context has these groups:
 
 In jq, the same groups are `.custom_args`, `.call_data`, `.api_responses.<tool>` (or `.tool_outputs`), `.platform_analysis` and `.client_analysis`.
 
+<ResponseField name="chat_data" type="object">
+  On a [WhatsApp agent](/documentation/build-agents/agents/whatsapp-agents/create-an-agent), the chat record takes the place of `call_data`. Pickers list its fields as `chat_data.<field>`, jq reads it as `.chat_data` (suggested as **Chat data**), and conditions test `chat_data.<field>`. Every phase gets `id`, `call_type` (always `chat`), `agent_id`, `workspace_id`, `version_id` and `from_number` (the customer's number). Pre-call and on-call tools also get `provider_number_id` (your number's Meta phone number ID). Pre-call and post-call tools also get `to_number` (your number) and `called_on` (when the chat started). Post-call tools also get `channel`, `status`, `agent_name`, `call_duration` (seconds), `transcript`, `agent_message_count` and `user_message_count`.
+</ResponseField>
+
 ### Request settings
 
 | Setting | Values |

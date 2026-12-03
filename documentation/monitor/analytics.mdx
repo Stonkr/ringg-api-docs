@@ -1,13 +1,13 @@
 ---
 title: "Analytics"
 sidebarTitle: "Analytics"
-description: "Read Ringg AI call analytics: filter by agent, campaign or channel, read volume, goal, connectivity and cost metrics, then drill into matching calls in Logs."
+description: "Read Ringg AI analytics: call volume, goals, connectivity and cost by agent, campaign or channel, plus WhatsApp chats, delivery, spend and templates."
 "og:title": "Read call analytics: volume, goals, connectivity and cost"
 ---
 
-Analytics fills in once your agents place or answer calls. Use it for trends across many calls; open [Logs](/documentation/monitor/logs) for one call's transcript or recording. It covers calls only: WhatsApp and web chats are not counted.
+Analytics fills in once your agents place or answer calls or handle WhatsApp chats. Use it for trends across many conversations; open [Logs](/documentation/monitor/logs) for one call's transcript or recording. The **Calls** tab covers calls, and the [**WhatsApp** tab](#whatsapp) covers WhatsApp chats, messages, spend and templates. Web chats are not shown; read them with [Get chat analytics](/api-reference/monitoring/analytics/get-chat-analytics).
 
-In the dashboard: **Sidebar → Monitor → Analytics**.
+In the dashboard: **Sidebar → Monitor → Analytics**. The **Calls** and **WhatsApp** tabs appear once your workspace has a connected WhatsApp Business account; until then the page shows calls only. Everything from **Filters** to **Troubleshooting** below describes the **Calls** tab, except the [WhatsApp](#whatsapp) section.
 
 <Frame caption="Filtering to one agent, walking through the sections, then clicking Calls connected to open the calls in Logs">
   <video alt="Filtering to one agent, walking through the sections, then clicking Calls connected to open the calls in Logs" aria-label="Filtering to one agent, walking through the sections, then clicking Calls connected to open the calls in Logs" controls muted playsInline className="w-full rounded-xl" style={{ aspectRatio: "16 / 10" }} preload="metadata" controlsList="nodownload noremoteplayback" poster="/media/monitor-analytics/poster.webp">
@@ -24,7 +24,7 @@ Click **Filters** in the page header. Each section shows a dot when it is set, a
 | **Date range** | **Today**, **Week** (last 7 days), **Month**, or any range on the calendar | Default is the last month up to today. Dates use your browser's timezone, and a call falls on the date it was created. |
 | **Assistants** | Search and tick [agents](/documentation/build-agents/agents/agent-types); each agent lists its [versions](/documentation/build-agents/test-and-improve/drafts-and-versions) | Ticking an agent selects all its versions. Untick versions to compare one. |
 | **Campaigns** | Search and tick [campaigns](/documentation/deploy/campaigns/overview) | Selecting a campaign drops the date range: the page covers all of that campaign's calls. |
-| **Channels** | **Outbound**, **Inbound**, **Webcall** | Inbound calls come from [attached numbers](/documentation/inventory/phone-numbers/inbound-agent-number); webcalls from the [web widget](/documentation/deploy/web-and-apps/web-widget/overview). |
+| **Channels** | **Outbound**, **Inbound**, **Webcall**, **WhatsApp** | Inbound calls come from [attached numbers](/documentation/inventory/phone-numbers/inbound-agent-number); webcalls from the [web widget](/documentation/deploy/web-and-apps/web-widget/overview). **WhatsApp** appears only with [WhatsApp calling](/documentation/build-agents/agents/whatsapp-agents/calling) on and covers calls customers place from WhatsApp. |
 | **Voicemail** | **All calls**, **Exclude voicemail**, **Only voicemail** | |
 | **Callbacks** | **Include <Tooltip tip="Calls of call type Callback in Logs.">callbacks</Tooltip>** | Off by default, so callback calls are left out of every metric. |
 | **Workspaces** | Your Ringg Spaces | Shown only in a primary workspace with [Ringg Spaces](/documentation/manage-account/ringg-spaces/overview). |
@@ -132,6 +132,83 @@ Every drill-down keeps the page's date range, agents, versions, campaigns and wo
 - **Download report** (bottom right) saves the whole page as a PDF with the current filters and theme, named `analytics-report-<from>-to-<to>.pdf`, or `analytics-report-campaign.pdf` when a campaign is selected.
 - **Share feedback** opens a drawer: write in **Your suggestion** ("Any metric or chart you wish existed.") and click **Share**.
 
+## WhatsApp
+
+The **WhatsApp** tab shows how your WhatsApp Business account performs: the chats your agents handled, the messages Meta delivered, what they cost and how your [message templates](/documentation/inventory/tools-integrations/connect-whatsapp#message-templates) did. Open **Analytics** and click **WhatsApp**. Without a connected account there is no tab, and `/analytics/whatsapp` reads "No WhatsApp Business account connected" with a **Connect WhatsApp** button.
+
+**Delivery**, **Spend** and **Templates** come from Meta's analytics for the account and can be up to 15 minutes old. **Conversations** and **Calls** come from Ringg AI and count the agents attached to the account's numbers.
+
+### Account and filters
+
+| Control | Options | Notes |
+|---|---|---|
+| **WhatsApp Business account** | Your connected accounts, by name | Shown only when the workspace has more than one. Switching clears the number filter. |
+| **Filters → Date range** | **Today**, **Week**, **Month**, or any range on the calendar | Default is the last month up to today. A range covers at most one year. |
+| **Filters → Number** | **All numbers**, or one of the account's numbers, listed by the agent attached to it | One number narrows every section except **Templates**, which Meta reports for the whole account. Its place reads "Remove the number filter to see template stats". |
+
+The filters live in the page URL, so you can bookmark or share a view.
+
+### Conversations
+
+| Card | Meaning |
+|---|---|
+| **Chats started** | WhatsApp chats opened in the range |
+| **Engaged** | Chats where the customer replied at least once |
+| **Resolved** | Chats that closed normally: status **Completed** in [Logs](/documentation/monitor/logs#whatsapp-chats). A chat stays **Ongoing** until it [closes](/documentation/build-agents/agents/whatsapp-agents/create-an-agent#when-a-chat-opens-and-closes). |
+| **Avg turns** | Customer and agent turns per chat, averaged |
+| **Goal rate** | Chats where the agent's goal field is true, as a share of chats where it has a value ([where the goal comes from](#where-the-goal-comes-from)) |
+
+A chart below plots **Chats started**, **Engaged** and **Resolved** over time. If no agent is attached to the account's numbers, the section reads "No assistant is attached to these numbers."
+
+### Calls
+
+Shown only with [WhatsApp calling](/documentation/build-agents/agents/whatsapp-agents/calling) on. It counts calls customers placed to the account's numbers from WhatsApp.
+
+| Card | Meaning |
+|---|---|
+| **Calls** | WhatsApp calls in the range |
+| **Answered** | Calls that connected (status **Completed**) |
+| **Total minutes** | Sum of call minutes |
+| **Avg duration** | Average call length |
+
+A chart plots **Calls** and **Answered** over time. For the full call metrics, use the **Calls** tab with **Channels** set to **WhatsApp**.
+
+### Delivery
+
+| Card | Meaning |
+|---|---|
+| **Sent** | Messages the account's numbers sent, templates and chat replies alike |
+| **Delivered** | Sent messages that reached the customer's phone |
+| **Delivery rate** | **Delivered** as a share of **Sent** |
+
+A daily bar chart compares **Sent** and **Delivered**. Days follow the WhatsApp Business account's timezone, as Meta reports them.
+
+### Spend
+
+| Card | Meaning |
+|---|---|
+| **Paid messages** | Delivered messages Meta charges for |
+| **Free messages** | Delivered messages Meta doesn't charge for: messages inside the 24-hour customer service window and messages from a free entry point, such as a Click to WhatsApp ad |
+| **Pricing (from Meta)** | Meta's charges for the range, in the account's currency |
+
+A stacked daily chart splits **Free** and **Paid**; hover a day for its **Charges**. A table below lists each pricing **Category** (such as **Marketing**, **Utility**, **Authentication** and **Service**) with its **Messages** and **Cost**.
+
+The section ends with "Your Meta invoice is final.": these figures are estimates, and Meta's invoice is what you pay. When Meta doesn't share charges for an account, **Pricing (from Meta)** and the **Cost** column are hidden and the note reads "Charges aren't shared for this account."
+
+### Templates
+
+| Card | Meaning |
+|---|---|
+| **Delivered** | Template messages delivered |
+| **Read rate** | Reads as a share of delivered messages |
+| **Click rate** | Button taps per delivered message. One message can get several taps, so it can pass 100%. |
+
+Reads and clicks count within 7 days of sending. Template stats reach back at most 90 days: when the range starts earlier, the section shows the last 90 days and notes "Template stats cover the last 90 days."
+
+- **Graph** plots **Delivered**, **Read** and **Clicks** per day. **Table** lists each template that sent at least one message in the range, with **Template** (name and language), **Category**, **Sent**, **Delivered**, **Read rate**, **Clicks**, **Click rate** and, when Meta shares charges, **Spend**. Pending and rejected templates are left out.
+- When the account has templates in more than one category, a picker (**All categories** or one category) narrows the cards, graph and table together.
+- If the WhatsApp Business account is connected to more than one Ringg AI workspace, the section reads "Template stats aren't available for this account.", because Meta can't split template stats by workspace. **Delivery** and **Spend** then count only your workspace's numbers.
+
 ## With the API
 
 The Analytics v4 endpoints return the same figures as this page, so you can build your own reports. Send your [API key](/documentation/manage-account/api-key) as `X-API-KEY` (see [Authentication](/api-reference/introduction/authentication)).
@@ -146,7 +223,7 @@ The Analytics v4 endpoints return the same figures as this page, so you can buil
 | [Get cohort dimensions](/api-reference/monitoring/analytics/get-cohort-dimensions), [values](/api-reference/monitoring/analytics/get-cohort-values) and [breakdown](/api-reference/monitoring/analytics/get-cohort-breakdown) | **Cohort analysis** |
 | [Get active campaigns](/api-reference/monitoring/analytics/get-active-campaigns) | Campaigns to filter by |
 | [Get data freshness](/api-reference/monitoring/analytics/get-data-freshness) | How up to date the data is |
-| [Get chat analytics](/api-reference/monitoring/analytics/get-chat-analytics) | Web chat and WhatsApp volume and outcomes, which this page doesn't show |
+| [Get chat analytics](/api-reference/monitoring/analytics/get-chat-analytics) | Web chat and WhatsApp volume and outcomes; the WhatsApp tab's **Conversations** section uses it |
 
 The query parameters match the [filters](#filters):
 

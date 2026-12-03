@@ -86,15 +86,15 @@ Take a Ringg number when you have no spare number or want to be live in minutes;
     Enter **Name shown on WhatsApp**. It must match your business name; Meta reviews it before it appears in chats. Select **Get number**.
   </Step>
   <Step title="Wait for setup">
-    **Setting up number** shows four stages: **Buying number**, **Adding to WhatsApp**, **Verifying number** and **Ready**. It takes about 2 minutes and continues if you close the dialog; the row shows **Setting up…** until it's done, and selecting the row reopens the progress. During verification the stage reads **Meta is calling** or **Manual review**.
+    **Setting up number** shows four stages: **Buying number**, **Adding to WhatsApp**, **Verifying number** and **Ready**. It takes about 2 minutes and continues if you close the dialog; the row shows **Setting up…** until it's done, and **View** reopens the progress. During verification the stage reads **Meta is calling** or **Manual review**.
 
-    If a stage fails, the row shows **Setup failed**; open it and select **Retry setup** to continue from that stage.
+    If a stage fails, the row shows **Setup failed**. Select **View** to see why, then **Retry setup** to continue from that stage with the same number. If Meta hasn't added the number to WhatsApp yet, you can edit **Name shown on WhatsApp** in the same dialog before you retry. Once the number is on WhatsApp, change the name in Meta's WhatsApp Manager instead.
 
     <Check>The toast **Number connected** appears and the number is listed as **Ready** with a **Ringg** tag.</Check>
   </Step>
 </Steps>
 
-A Ringg number has **Release** instead of **De-register**. Releasing disconnects it from WhatsApp and stops billing; the number can't be recovered afterwards. It stays listed as disconnected in Meta's WhatsApp Manager, where an admin can delete it.
+A Ringg number has **Release** instead of **De-register**, and so does a row that shows **Setup failed**: a failed setup still holds the number, and the account can't be disconnected until you release it. Select **Release**, then **Release number**. Releasing disconnects it from WhatsApp and stops billing; the number can't be recovered afterwards. It stays listed as disconnected in Meta's WhatsApp Manager, where an admin can delete it.
 
 ### Add your own number
 
@@ -137,11 +137,11 @@ A template is a message Meta has approved in advance. WhatsApp requires one for 
     | **Template name** | Lowercase letters, numbers and underscores, for example `policy_renewal_reminder`. Can't be changed later. |
     | **Category** | **Marketing** (promotions and offers), **Utility** (updates and alerts, the default) or **Authentication** (<Tooltip tip="One-time password: a short code sent to confirm a phone number or sign-in.">OTP</Tooltip> and verification). |
     | **Language** | **English (US)** by default; also English (UK), English, Hindi, Spanish, French, German, Portuguese (Brazil), Arabic, Japanese and Chinese (Simplified). Can't be changed later. |
-    | **Header** | **None** or **Text**. **Image** and **Document** are listed but disabled ("Media headers coming soon"). |
-    | **Body** | The message, with variables in double braces. |
+    | **Header** | **None**, **Text**, **Image**, **Video** or **Document**. See [Media headers](#media-headers). |
+    | **Body** | The message, with variables in double braces. Meta doesn't allow a variable at the very start or end of the body, so put a word before or after it. |
     | **Variable examples** | A sample for every variable. Meta reviews them with the template. |
     | **Footer** | Optional, up to 60 characters. |
-    | **Quick reply buttons** | Optional, up to three, 25 characters each. URL and phone-number buttons aren't offered yet. |
+    | **Buttons** | Optional, up to 10. WhatsApp shows three and lists the rest under **See all options**. See [Buttons](#buttons). |
 
     The preview shows the message as a WhatsApp bubble while you type.
 
@@ -153,6 +153,34 @@ A template is a message Meta has approved in advance. WhatsApp requires one for 
     <Check>The template shows **In review** until Meta decides; see [Meta's template review](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-review).</Check>
   </Step>
 </Steps>
+
+### Media headers
+
+An **Image**, **Video** or **Document** header shows a file above the message, such as a product photo or a policy brochure. Enter a **Sample file link**: a public `https://` link Meta reviews with the template.
+
+| Header | File |
+|---|---|
+| **Image** | A JPG or PNG, up to 5 MB. |
+| **Video** | An MP4, up to 16 MB. |
+| **Document** | A PDF, up to 100 MB. |
+
+The sample is only for Meta's review. The file each message carries is chosen where the template is sent, and it can change per message: see [send a different file each time](/documentation/build-agents/agents/whatsapp-agents/create-an-agent#send-a-different-file-each-time).
+
+### Buttons
+
+Select **Add button** and pick a kind. A kind you can't add is greyed out with the reason, such as "One call button per template" or "Only on marketing templates".
+
+| Button | Per template | What it does |
+|---|---|---|
+| **Custom** | Up to 10 | A quick reply. The customer's tap comes back to the agent as their next message. Label up to 25 characters. |
+| **Visit website** | Up to 2 | Opens a link. **Link type** **Static** opens the same **Website URL** every time; **Dynamic** adds an ending to it per message, with a **Sample ending for Meta's review**. |
+| **Call on WhatsApp** | 1 | Starts a WhatsApp call to the sending number, answered by its agent. [WhatsApp calling](/documentation/build-agents/agents/whatsapp-agents/calling) must be on for the number. Label up to 20 characters. |
+| **Call phone number** | 1 | Dials a **Phone number**, with its country code. |
+| **Complete flow** | 1 | Opens a [WhatsApp Flow](/documentation/build-agents/agents/whatsapp-agents/flows). |
+| **Copy offer code** | 1, Marketing only | Copies a code the customer pastes at checkout. Enter a **Sample offer code** (up to 20 characters); the real code is set on each send. |
+| **Share contact info** | 1, Marketing or Utility | Asks the customer to share their phone number. It must be the template's only button. |
+
+A template has at most one call button, **Call on WhatsApp** or **Call phone number**, and keeps its quick replies together, before or after the other buttons. For a dynamic link or an offer code, you choose what fills it when you add the template to an agent.
 
 ### Variables: numbered or named
 
@@ -182,11 +210,11 @@ The table lists each template's name, category, language, status and **Last used
 | **Paused** | Meta limited it, usually after poor quality signals. | Edit it, or duplicate it into a replacement. |
 | **Disabled** | Meta disabled it. | Duplicate it into a replacement. |
 
-Each template's **⋮** menu has **Send test** (**Ready** only), **Edit** (**Ready**, **Rejected** or **Paused**), **Duplicate** and **Delete**. Deleting removes the template from Meta and can't be undone. Templates created outside Ringg with media headers or link buttons can be sent, but not edited or duplicated here.
+Each row has **Edit** (**Ready**, **Rejected** or **Paused**) and **Test** (**Ready** only). Its **⋮** menu has **View**, **Duplicate** and **Delete**; selecting the row also opens **View**, which shows the template with **Send test** and a link to WhatsApp Manager. Deleting removes the template from Meta and can't be undone. A template created outside Ringg with a location header or a one-time password button can be sent, but not edited or duplicated here ("Uses a location header or a button the editor can't show yet").
 
 ### Send a test
 
-**Send test** on a **Ready** template asks for the **Recipient number** with its country code, such as `+919876543210`, the **Send from** number (a registered one), and a value for every variable.
+**Test** on a **Ready** template asks for the **Send from** number (a registered one), the **Recipient number** with its country code, such as `+919876543210`, and a value for every variable. A media header asks for a public `https://` link to the file this test should carry (and an optional **File name** for a document), and a dynamic link or offer code asks for its value.
 
 ## Disconnect the account
 

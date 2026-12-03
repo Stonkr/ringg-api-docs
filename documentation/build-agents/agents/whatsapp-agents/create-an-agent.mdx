@@ -88,7 +88,7 @@ To move a number to another agent, clear it on the agent that has it, then attac
 | **WhatsApp Templates** | Templates the agent may send during a chat. See [Send a template during a chat](#send-a-template-during-a-chat). |
 | **Attach Number** | In the top group, offering only WhatsApp numbers. |
 | **Chat → Settings** | The WhatsApp session timeouts. See [Set the session timeouts](#set-the-session-timeouts). |
-| **Tools** | Pre-call, on-call and post-call tools as usual. Pre-call tools run on the customer's first message without holding up the reply; a field a tool didn't return resolves to "not available". **End Chat** sits under **Chat Tools** in the on-call side panel. |
+| **Tools** | Pre-call, on-call and post-call tools as usual. Pre-call tools run on the customer's first message without holding up the reply; a field a tool didn't return resolves to "not available". **End Chat** and **React To Message** sit under **Chat Tools** in the on-call side panel. |
 | **Event Subscription** | Chat events instead of call events. See [Events](/documentation/build-agents/customize-agent-behaviour/webhooks/whatsapp-chat-events#whatsapp-chat-events). |
 | Not shown | **Embed & Widgets**, **Keyword Boosting**, and A/B testing (except to finalize one already running). |
 
@@ -147,6 +147,60 @@ curl --request PATCH "https://prod-api.ringg.ai/ca/api/v0/agent/v1" \
 
 **End Chat** closes the chat straight away, so post-call tools and analysis run without waiting for the idle timeout. Mention it in the prompt as `@||end_chat||` where the conversation should end. Use it instead of `@||end_call||`: **End Call** and the other call tools don't run during a chat.
 
+## Reactions and customer media
+
+### React to messages
+
+**React To Message** lets the agent react to the customer's latest message with an emoji, for example ✅ on "I've paid". It is off until you add it, and an agent can have only one.
+
+1. In the on-call side panel, under **Chat Tools**, click **React To Message**.
+2. Under **Emoji rules**, pick an emoji and describe **When to react**, for example "the customer confirms the appointment". Click **Add emoji rule** for each further emoji.
+3. Click **Save tool**, then mention `@||react_to_message||` in the prompt where reacting fits. One mention covers every rule.
+
+You can add up to 10 rules, each with a different emoji and a **When to react** of at most 300 characters. The agent reacts only with the emoji in your rules, at most once per customer message, and still replies in text. The reaction shows on the message in [Logs](/documentation/monitor/logs#whatsapp-chats).
+
+When a customer reacts to a message, the agent receives it as a turn saying which emoji they used and, when it can find it, a short quote of the message they reacted to. A removed reaction is ignored.
+
+### Read customer media with the API
+
+By default the agent reads only text. When a customer sends an image, voice note, document or location, the agent apologises that it can't open it and asks them to continue in text. To let the agent read them, call [Edit Assistant](/api-reference/agents/edit-assistant) with `operation: "edit_chat_settings"` and a `whatsapp_media` block in `chat_settings`. There is no dashboard setting for this.
+
+| Block | When it is on, the agent |
+|---|---|
+| `images` | Gets a description of the image with any text in it copied out. JPEG, PNG, WebP and GIF are read. A video counts against this block, and the agent is told it can't watch videos. |
+| `voice_notes` | Gets a transcript of the voice note. The transcript also shows under the voice note in [Logs](/documentation/monitor/logs#whatsapp-chats). |
+| `documents` | Gets the text of a PDF, Word (`.docx`), plain text, Markdown or CSV file. |
+| `location.inbound` | Gets the place name, address, coordinates and a map link of a location the customer shares. |
+| `location.send` | Can send the customer a location card, a map pin they tap to open in their maps app. |
+
+`images`, `voice_notes` and `documents` each take these fields:
+
+| Field | Default | Allowed |
+|---|---|---|
+| `enabled` | `false` | `true` or `false` |
+| `max_files_per_chat` | 8 images, 6 voice notes, 5 documents | 1 to 50 |
+| `max_mb_per_chat` | 10 for images and voice notes, 20 for documents | 1 to 100 |
+
+`location` takes `inbound` and `send`, both `false` by default. Once a chat reaches a block's file or size limit, the agent can't open more files of that kind in that chat and is told so. A chat keeps the media settings it started with. Sending `whatsapp_media` replaces the stored block, so include every block you want on; one you leave out turns off.
+
+```bash
+curl --request PATCH "https://prod-api.ringg.ai/ca/api/v0/agent/v1" \
+  --header "X-API-KEY: $RINGG_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "operation": "edit_chat_settings",
+    "agent_id": "your-agent-id",
+    "chat_settings": {
+      "whatsapp_media": {
+        "images": { "enabled": true, "max_files_per_chat": 10 },
+        "voice_notes": { "enabled": true },
+        "documents": { "enabled": true, "max_mb_per_chat": 30 },
+        "location": { "inbound": true, "send": false }
+      }
+    }
+  }'
+```
+
 ## Write a prompt for WhatsApp
 
 - Keep replies short, one to three small paragraphs. WhatsApp folds long messages behind "Read more".
@@ -173,19 +227,27 @@ their health policy.
 A WhatsApp agent can send an approved template mid-chat: a brochure, a payment link, a quick-reply menu. Use **WhatsApp Templates** for this. The **Send WhatsApp Template** integration tool can't send templates in a chat; it is for voice agents and post-call sends.
 
 <Steps>
-  <Step title="Select the templates">
-    In the editor's left menu, expand **WhatsApp Templates** and select **Select Template**. The list shows the approved templates of the attached number's account; tick each one the agent may send. **Manage templates** opens [Message templates](/documentation/inventory/tools-integrations/connect-whatsapp#message-templates).
+  <Step title="Add the templates">
+    In the editor's left menu, open **WhatsApp Templates** and select **Add template**. The **Add template** dialog lists the approved templates of the attached number's account; tick each one the agent may send. **Manage templates** opens [Message templates](/documentation/inventory/tools-integrations/connect-whatsapp#message-templates).
 
-    If the section says **Attach a WhatsApp number to this assistant first**, [attach one](#attach-a-whatsapp-number). Rows the agent can't send yet are disabled with the reason: Authentication templates, location headers, text headers with more than one variable, buttons with a variable link, copy-code and Flow buttons.
+    If the page says "Attach a WhatsApp number to see templates", [attach one](#attach-a-whatsapp-number). A template the agent can't send yet is greyed out with the reason: "Authentication templates aren't supported yet", "Location headers aren't supported yet", "Headers with more than one variable aren't supported yet" or "One-time password buttons aren't supported yet".
   </Step>
-  <Step title="Fill in the variables">
-    If the template has variables or a media header, a dialog asks what fills each variable:
+  <Step title="Fill in the variables, header and buttons">
+    If the template has variables, a media header, a dynamic link or an offer code, the **Set up** dialog asks what fills each one. Every field takes the same three sources:
 
-    - **Static**: fixed text, sent as written.
+    - **Static**: a fixed value, sent as written.
     - **Variable**: a custom variable such as `{{name}}`, filled when the chat starts.
-    - **Dynamic**: the agent fills it from the conversation, for example the plan the customer chose.
+    - **Dynamic**: the agent fills it from the conversation. Write what it should send, for example "the plan the customer chose".
 
-    For an image, video or document header, paste a public `https://` link; the same file goes out on every send.
+    | Field | Shown for | What it sends |
+    |---|---|---|
+    | **Header image link**, **Header video link**, **Header document link** | An image, video or document header | The file at the top of the message, a public `https://` link. See [Send a different file each time](#send-a-different-file-each-time). |
+    | **File name (optional)** | A document header | The file name the customer sees, such as `brochure.pdf`. |
+    | **Variables** | Each `{{variable}}` in the header or body | The text in its place. |
+    | **Buttons**: **`<button>` link ending** | A **Visit website** button with a dynamic link | What goes after the button's base link, such as `flights`. |
+    | **Buttons**: **Offer code** | A **Copy offer code** button | The code the customer copies. |
+
+    Templates with Flow buttons send the Flow the button was built with; nothing needs filling in.
 
     <Frame caption="Setting up a template with named variables">
       <img src="/media/whatsapp-create-agent/template-variables.webp" alt="Set up payment_receipt dialog with a preview of the template and three variable rows: customer_name mapped to the customer_name variable, amount mapped to emi_amount, and loan_account set to Dynamic with a description for the model" />
@@ -196,13 +258,45 @@ A WhatsApp agent can send an approved template mid-chat: a brochure, a payment l
   </Step>
 </Steps>
 
-Each selected template is listed under **WhatsApp Templates** with its language; the pencil re-opens the variable dialog and the bin removes it. A line under the name flags one that can no longer be sent as set up: **Not in this WhatsApp account**, **Template rejected** (or another non-approved status), or **Variables changed, edit to re-map**.
+The template is the agent's whole reply for that turn, and each send appears in the chat transcript under **Logs → WhatsApp**. When the customer taps a quick-reply button or swipes to reply to an earlier message, their reply reaches the agent with a short quote of that message, so "yes, this one" is understood in context.
 
-The template is the agent's whole reply for that turn, and each send appears in the chat transcript under **Logs → WhatsApp**. If a **Variable** isn't available in a chat, the agent fills it from the conversation. When the customer taps a quick-reply button or swipes to reply to an earlier message, their reply reaches the agent with a short quote of that message, so "yes, this one" is understood in context.
+### Send a different file each time
+
+A media header doesn't have to send the same file on every message. Set the header link to **Variable** or **Dynamic** and each send carries its own file: the brochure for the plan the customer picked, their own policy PDF, or the image of the product they asked about.
+
+| Source | Use it when | Example value |
+|---|---|---|
+| **Static** | Every customer gets the same file. | `https://acme-lending.example/brochures/personal-loan.pdf` |
+| **Variable** | You know the file before the chat starts, and pass it as a custom variable when you [start the conversation](/documentation/deploy/whatsapp/start-a-conversation) or from a pre-call tool. | `loan_statement_url` |
+| **Dynamic** | The file depends on the conversation, typically a link an on-call tool returned. | "The brochure link the get_brochure tool returned for the plan the customer chose" |
+
+<Frame caption="A brochure template whose document, plan name and Apply now link ending are filled per message">
+  <img src="/media/whatsapp-template-media/dynamic-header.webp" alt="Set up loan_brochure dialog: Header document link set to Dynamic with Brochure link from get_brochure, File name acme-loan-brochure.pdf, customer_name mapped to the customer_name variable, plan_name set to Dynamic, and the Apply now link ending set to Dynamic" />
+</Frame>
+
+For **Dynamic**, the agent passes the link when it sends the template, so say where the link comes from in the prompt as well:
+
+```text
+When the customer picks a plan, call @||get_brochure|| with the plan name, then send
+@||send_plan_brochure|| with the brochure link it returned. Don't paste the link in the chat.
+```
+
+A **Variable** the chat didn't receive falls back to the agent, which fills it as if it were **Dynamic**. The link must be a full public `https://` link to a file Meta can download, within the [header's size limits](/documentation/inventory/tools-integrations/connect-whatsapp#media-headers); if it isn't, the send fails and the agent is asked for the full `https` link a tool returned, then tries again. A document with no **File name** is named after the last part of its link.
+
+### When a saved template needs attention
+
+Each added template is listed under **WhatsApp Templates**; the pencil reopens the **Set up** dialog and the bin removes it. The template shows a warning when it can no longer be sent as set up:
+
+| Warning | What to do |
+|---|---|
+| "Not in this WhatsApp account" | The template was deleted, or the attached number belongs to another account. Remove it or add another. |
+| "Template paused", "Template rejected" and other statuses | Meta changed its status. Fix it on [Message templates](/documentation/inventory/tools-integrations/connect-whatsapp#template-status). |
+| "Variables changed, edit to map them again" | The template was edited after you set it up. Open it and fill in the fields again. |
+| "Remove and add again to send its Flow button" | Added before Flow buttons were sent. Remove it and add it again. |
 
 ## Test from your phone
 
-Select **Test assistant** in the editor's top bar. A QR code for the attached number appears with "Scan to start a WhatsApp chat". Scan it with your phone's camera, or use **Open in WhatsApp**, and send a message. If the dialog says "No number attached", [attach a number](#attach-a-whatsapp-number) and reopen **Test assistant**.
+Select **Test assistant** in the editor's top bar. On the **Inbound** tab, a QR code for the attached number appears with "Scan to start a WhatsApp chat". Scan it with your phone's camera, or use **Open in WhatsApp**, and send a message. If the dialog says "No number attached", [attach a number](#attach-a-whatsapp-number) and reopen **Test assistant**.
 
 <Check>Your conversation appears under [Logs → WhatsApp](/documentation/monitor/logs#whatsapp-chats).</Check>
 
