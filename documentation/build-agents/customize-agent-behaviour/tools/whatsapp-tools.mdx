@@ -84,11 +84,11 @@ The agent calls an on-call tool only where the prompt says to. In the prompt edi
 
 ```text
 If the customer asks for the brochure, send it on WhatsApp with
-@||Acme Lending_send_template_message|| and tell them it is on its way to their WhatsApp.
+@||send_loan_brochure|| and tell them it is on its way to their WhatsApp.
 Don't read the link out loud.
 ```
 
-The template tool is named `<account name>_send_template_message` and the text tool `<account name>_send_text_message`, where the account name is your WhatsApp Business account's name in Ringg, as shown under **WhatsApp Business**, spaces included. Use the mention the `@` menu inserts.
+A template tool is named after its template: `send_<template name>` on-call and `post_call_send_<template name>` post-call. If the name is already taken on the agent, the language code and then a number are added. One tool sends one template, so add the tool once per template the agent may send. A tool saved before this naming keeps its old name, `<account name>_send_template_message`. The text tool is `<account name>_send_text_message`, where the account name is your WhatsApp Business account's name in Ringg, spaces included. Use the mention the `@` menu inserts.
 
 ### Map template variables
 
@@ -101,6 +101,8 @@ Variables are filled from the conversation's [custom variables](/documentation/b
 | `{{3}}` | Variable | `renewal_url` |
 
 With named variables (`{{customer_name}}`), the rows are labelled with those names instead of numbers.
+
+This tool fills body variables only. To choose the header file per message, fill a dynamic link or an offer code, or let the agent write a value, send the template from a WhatsApp agent's [WhatsApp Templates](/documentation/build-agents/agents/whatsapp-agents/create-an-agent#send-a-template-during-a-chat) instead.
 
 ### Troubleshooting
 

@@ -16,7 +16,7 @@ In the dashboard: Agents (listed under **Assistants** in the sidebar) → open a
     The agent whose conversations you want analysed.
   </Card>
   <Card title="A completed call" icon="phone" href="/documentation/build-agents/test-and-improve/test-an-agent" horizontal>
-    Optional: needed to **Test** your variables. Place a test call first.
+    Optional: needed to **Test** your variables. Place a test call first, or use a completed chat for a WhatsApp agent.
   </Card>
 </Columns>
 
@@ -130,11 +130,12 @@ Below the table:
   <Step title="Open the test">
     Click **Test**. It is disabled until you have saved at least one variable.
   </Step>
-  <Step title="Pick a call">
+  <Step title="Pick a call or chat">
     In **Test advanced analysis**, paste a **Call ID** (copy it from the call panel in [Logs](/documentation/monitor/logs#the-call-panel)), or pick from **Or select from recent call log**. The list shows this agent's completed calls; sort it by date or duration. Picking a call from the list runs the test straight away.
+    On a [WhatsApp agent](/documentation/build-agents/agents/whatsapp-agents/create-an-agent), the field is **Call or chat ID** and the list opens on **Or select from recent chats**, showing completed chats by **Contact name**, **Date** and **Duration**. Switch between **Chats** and **Calls** with the toggle above the list. The chat list sorts by date only.
   </Step>
   <Step title="Run it">
-    If you pasted a Call ID, click **Run analysis**. You see the **Analysis result** next to the **Call transcript** (copy and download buttons). The link icon opens the call in [Logs](/documentation/monitor/logs). Click **Test another** to try a different one.
+    If you pasted an ID, click **Run analysis**. You see the **Analysis result** next to the **Call transcript**, or **Chat transcript** for a chat (copy and download buttons). The link icon opens the call or chat in [Logs](/documentation/monitor/logs). Click **Test another** to try a different one.
     The test is a preview: it doesn't change the call's stored results or send a webhook.
     <Check>
     **Analysis result** shows a value for each variable that matches what was said in the transcript.
@@ -202,7 +203,7 @@ print(response.json())
     The dialog shows the server's reason, or "Failed to run analysis" with "Check the call ID and make sure you have saved at least one variable before testing." Check the call ID belongs to this agent and the call completed, then click **Retry**.
   </Accordion>
   <Accordion title="Does it run on WhatsApp chats?">
-    Yes. Every agent, WhatsApp included, offers the **Advanced Analysis Complete** event and shows results in Logs. Only the **Test** dialog is limited to completed calls.
+    Yes. Every agent, WhatsApp included, offers the **Advanced Analysis Complete** event and shows results in Logs. The **Test** dialog runs on any completed call or chat of the agent.
   </Accordion>
   <Accordion title="A variable is always empty or wrong">
     Rewrite its **Description** as a precise instruction, add a **Default value**, and use **Context** for definitions. Then run **Test** on a call where you know the answer.

@@ -74,7 +74,8 @@ The video builds a payment-reminder workflow with every block type (a call, a br
 | --- | --- |
 | **Variables** (top bar) | Declares the workflow's input variables. See [Variables](#variables-and-data-between-steps). |
 | **Save** | Shown while you have unsaved changes. |
-| **Test** | Starts one run. Shown once the workflow is saved and has no unsaved changes. |
+| **Outbound** / **Inbound** / **Inbound/Outbound** | Chooses what starts the workflow. See [Choose what starts the workflow](#choose-what-starts-the-workflow). |
+| **Test** | Starts one run. Shown once the workflow is saved, has no unsaved changes and has **Outbound** on. |
 | **Publish** | Shown while a draft version is waiting to be published. |
 | **2 issues** chip (count varies) | Opens the **Issues** panel. Click an issue to jump to its block. |
 | Canvas controls (bottom) | Hand tool (pan or select), **Organize nodes**, **Fit to screen**, **Zoom in**, **Zoom out**. |
@@ -90,6 +91,36 @@ Connection rules:
 | Loops back to an earlier block | Allowed by the editor. |
 | A second edge from the same connector | Moves the edge instead of adding one. |
 | A block with nothing after it | Allowed. The run ends there. |
+
+## Choose what starts the workflow
+
+A workflow starts from campaigns by default. It can also start whenever its first block's agent answers a call or receives a WhatsApp message. There is no trigger block: the first block is that conversation.
+
+The button next to **Variables** in the top bar shows the current choice: **Outbound**, **Inbound** or **Inbound/Outbound**. Click it to open **Workflow triggers:**, tick one or both options and click **Save**. One option always stays ticked. On a new workflow, save it first ("Save the workflow first.").
+
+| Option | On screen | What starts a run |
+| --- | --- | --- |
+| **Outbound** (default) | "Trigger via campaigns and APIs" | A [workflow campaign](/documentation/deploy/campaigns/workflow-campaign#workflow-campaigns) or a [test](/documentation/build-agents/workflows/test-and-publish#test-a-run). The first block dials out. |
+| **Inbound** | "Trigger via a received call or WhatsApp message" | A call the first block's agent answers, or a customer's WhatsApp message to its number. |
+
+Rules for an inbound workflow:
+
+- The first block is an Agent block that uses the agent whose calls or messages start the workflow, waits for the conversation to end, and has nothing connecting back into it. Publishing checks this, for example "'Agent' answers the inbound call, so it must wait for the call to complete."
+- Only the published version runs. The caller's name and number fill `callee_name` and `callee_number`.
+- If the contact already has a run of this workflow in progress, the new call or chat goes ahead without starting another run.
+- An agent can start only one workflow.
+
+### Start from an inbound call
+
+Make the first block a call. Once **Inbound** is on, the block reads "Incoming call · *agent name*" and its agent list shows only agents that take inbound calls, so [attach a number](/documentation/inventory/phone-numbers/inbound-agent-number) to the agent. With **Inbound** alone, pick an inbound agent; the block drops **From**, **Call window** and **Retries**, because it never dials. With both options, pick an outbound agent with **Inbound Calling** enabled ([agent types](/documentation/build-agents/agents/agent-types#agent-types-by-channel)) and give the block caller numbers or a number pool for the runs that dial out.
+
+If the first block has no suitable agent, you see "Pick an inbound agent on the first block". With both options and no caller numbers, you see "Pick caller numbers or a number pool on the first block".
+
+### Start from a WhatsApp message
+
+Make the first block a WhatsApp step with a [WhatsApp agent](/documentation/build-agents/agents/whatsapp-agents/create-an-agent) and turn on **Inbound**. The step reads "Customer messages on WhatsApp", needs no template and always waits for the chat to end. It shows the agent's number with a QR code to share, "A message to this number starts the workflow" and an **Open in WhatsApp** link.
+
+A WhatsApp first step can only start from inbound messages. If you tick both options, you see "Inbound only for a WhatsApp first step" ("A customer's message starts it. Campaigns and the API can start the workflow without Inbound.") and **Outbound** is turned off. To send a template to a list instead, leave **Outbound** on; the step then [opens the chat with a template](/documentation/build-agents/workflows/block-reference#block-reference).
 
 ## Variables and data between steps
 
@@ -113,7 +144,7 @@ Text fields that accept variables have a `{}` button listing what that block can
 
 ### Feed an agent its variables
 
-An agent's prompt reads [variables](/documentation/build-agents/customize-agent-behaviour/custom-variables) such as `callee_name` or `due_amount`. On an Agent (Call) block, click **Variables** to open **Map variables** ("Assign values from earlier blocks, or type a literal."): one row per variable the agent uses, each filled from the menu or with a literal value.
+An agent's prompt reads [variables](/documentation/build-agents/customize-agent-behaviour/custom-variables) such as `callee_name` or `due_amount`. On an Agent block (a call or a WhatsApp step), click **Variables** to open **Map variables** ("Assign values from earlier blocks, or type a literal."): one row per variable the agent uses, each filled from the menu or with a literal value.
 
 If an earlier Agent block exists, the summary row is pre-filled ("Filled in from the previous call unless you change it."). Saving with an empty row fails with "2 agent inputs need a value" (the count varies) and highlights the block.
 

@@ -39,6 +39,7 @@ Use it when customers already reach you on WhatsApp, or to follow up a call in w
 | 6 | [On-call](/documentation/build-agents/customize-agent-behaviour/tools/whatsapp-tools#on-call) and [post-call](/documentation/build-agents/customize-agent-behaviour/tools/whatsapp-tools#post-call) tools | Messages sent from any agent, during a call or after it |
 | 7 | [Start a conversation by API](/documentation/deploy/whatsapp/start-a-conversation) or [WhatsApp Relay](/documentation/deploy/whatsapp/relay-overview) (Deploy) | Outbound first messages from your backend; or the agent on a number that stays in your own Meta account |
 | 8 | [WhatsApp chats in Logs](/documentation/monitor/logs#whatsapp-chats) (Monitor) and [chat events](/documentation/build-agents/customize-agent-behaviour/webhooks/whatsapp-chat-events#whatsapp-chat-events) (Webhooks) | Every chat readable and exportable in Logs, and a webhook when a chat closes |
+| 9 | [WhatsApp analytics](/documentation/monitor/analytics#whatsapp) (Monitor) | Chats, delivery, Meta spend and template performance per WhatsApp Business account |
 
 <Frame caption="Step 2 ends here: the connected account's Phone numbers tab with a Ready number">
   <img src="/media/whatsapp-onboarding/phone-numbers.webp" alt="WhatsApp account page for Acme Lending showing the Phone numbers tab with one Ready number and one Pending number that has a Register button" />
@@ -58,7 +59,7 @@ Use it when customers already reach you on WhatsApp, or to follow up a call in w
 | Structure | [Single-prompt or multi-prompt](/documentation/build-agents/agents/agent-types#agent-types-by-build-style) | Single-prompt only |
 | Webhook events | `call_*`, `recording_completed`, analysis events | `chat_completed`, analysis events |
 | Conversations | **Logs → Phone** | **Logs → WhatsApp** |
-| [Analytics](/documentation/monitor/analytics) | Yes | No, Analytics covers calls only |
+| [Analytics](/documentation/monitor/analytics) | **Analytics → Calls** | [**Analytics → WhatsApp**](/documentation/monitor/analytics#whatsapp) |
 
 ## Good to know
 

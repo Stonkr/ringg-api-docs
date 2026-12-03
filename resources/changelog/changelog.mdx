@@ -7,6 +7,17 @@ icon: "list"
 
 Subscribe with the RSS button above, or filter by tag on the right.
 
+<Update label="3 December 2026" description="WhatsApp" tags={["WhatsApp"]}>
+  - **Dynamic template headers:** a WhatsApp agent can send a different image, video or document in a template's header on every message. Set the header link to **Variable** or **Dynamic** and the agent sends, for example, the brochure link a tool returned. See [Send a different file each time](/documentation/build-agents/agents/whatsapp-agents/create-an-agent#send-a-different-file-each-time). Dynamic link endings and offer codes are filled the same way.
+  - **Templates:** [message templates](/documentation/inventory/tools-integrations/connect-whatsapp#message-templates) can have **Image**, **Video** and **Document** headers, and every button kind: **Visit website** (static or dynamic link), **Call on WhatsApp**, **Call phone number**, **Complete flow**, **Copy offer code** and **Share contact info**, up to 10 buttons.
+  - **Send WhatsApp Template** tools are named after their template (`send_<template name>`), so an agent can hold one per template. See [WhatsApp tools](/documentation/build-agents/customize-agent-behaviour/tools/whatsapp-tools#tell-the-agent-when-to-use-it).
+  - New [WhatsApp tab in Analytics](/documentation/monitor/analytics#whatsapp): delivery, Meta spend, template read and click rates, conversations and calls per WhatsApp Business account.
+  - Workflows can [send a WhatsApp template](/documentation/build-agents/workflows/block-reference) through a WhatsApp agent and wait for the chat to end, and can [start from an inbound call or WhatsApp message](/documentation/build-agents/workflows/build-a-workflow#choose-what-starts-the-workflow). A workflow run is now cancelled after 30 days, not 3.
+  - WhatsApp agents can [react to messages](/documentation/build-agents/agents/whatsapp-agents/create-an-agent#react-to-messages) with emoji and, when enabled by API, [read customer images, voice notes, documents and locations](/documentation/build-agents/agents/whatsapp-agents/create-an-agent#read-customer-media-with-the-api).
+  - **Logs → WhatsApp** shows [turn counts](/documentation/monitor/logs#whatsapp-chats) with a **Total turns** filter, and images, voice notes, documents, locations and reactions in the transcript. [Advanced analysis](/documentation/build-agents/customize-agent-behaviour/advanced-analysis) can be tested on a recent chat, and tools can read [`chat_data`](/documentation/build-agents/customize-agent-behaviour/tools/api-tools).
+  - A Ringg WhatsApp number whose setup failed can be [released](/documentation/inventory/tools-integrations/connect-whatsapp#get-a-ringg-number), or renamed before you retry.
+</Update>
+
 <Update label="27 November 2026" description="WhatsApp calling" tags={["WhatsApp"]}>
   New [WhatsApp calling](/documentation/build-agents/agents/whatsapp-agents/calling): customers call your WhatsApp Business number from WhatsApp and your WhatsApp agent answers by voice, with its own call prompt and voice. Calls appear next to chats in **Logs → WhatsApp**, in Analytics under the **WhatsApp** channel, and send call webhook events. Contact Ringg to enable it for your workspace.
 </Update>
