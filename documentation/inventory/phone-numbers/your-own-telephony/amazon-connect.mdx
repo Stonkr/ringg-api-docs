@@ -1,0 +1,211 @@
+---
+title: "Amazon Connect"
+sidebarTitle: "Amazon Connect"
+description: "Let a Ringg AI agent answer calls to your Amazon Connect numbers through Connect's external AI agent, with your numbers, flows and queues unchanged."
+"og:title": "Connect Amazon Connect to Ringg AI"
+boost: 4
+---
+
+Use Amazon Connect when your phone numbers already terminate in an Amazon Connect instance and you want a Ringg agent to answer them. Your numbers, carrier, flows and queues stay in Connect; a contact flow hands each caller to the Ringg agent and takes the call back when the caller asks for a person.
+
+Amazon Connect is set up with Ringg's team: it has no entry in the **Add number** dialog. Contact [admin@ringg.ai](mailto:admin@ringg.ai) to enable it for your workspace.
+
+## Before you start
+
+<Columns cols={2}>
+  <Card title="An agent" icon="bot" href="/documentation/build-agents/agents/create-an-agent" horizontal>
+    The agent that answers your Amazon Connect calls.
+  </Card>
+  <Card title="Bring your own telephony" icon="phone" href="/documentation/inventory/phone-numbers/your-own-telephony/byot-overview" horizontal>
+    How your own telephony works with Ringg.
+  </Card>
+</Columns>
+
+## How calls reach the agent
+
+Amazon Connect hands the caller to the Ringg agent through its **external AI agent** feature and streams the call's audio both ways over a secure WebSocket. When the conversation ends, the call returns to your flow.
+
+```mermaid
+flowchart LR
+  A[Caller] --> B[Your Amazon Connect number and flow]
+  B -->|external AI agent, audio both ways| C[Ringg agent]
+  C -->|conversation done| D[Complete path, for example Disconnect]
+  C -->|caller wants a person| E[Escalate path, Transfer to queue]
+```
+
+| Direction | Supported |
+| - | - |
+| **Inbound**: a customer calls your Amazon Connect number | Yes |
+| **Outbound**: Ringg places a call through Amazon Connect | No |
+
+## Requirements
+
+The external AI agent with audio streaming needs all three of the following on your Amazon Connect instance. Without any one of them, Connect cannot stream the call to Ringg; ask Ringg about connecting over SIP instead.
+
+| Requirement | Why | Where to check |
+| - | - | - |
+| Amazon Connect **Customer** plan (not Customer Basic) | Connect offers external AI agents only on the Customer plan | Amazon Connect console → your instance |
+| A **Connect assistant** (Connect AI agents) on the instance | The external AI agent lives in the Connect assistant | Amazon Connect admin website → **AI agents** |
+| **Amazon Nova Sonic** speech-to-speech in your instance's region | Connect streams the caller's voice only from a Nova Sonic bot locale | **Routing → Flows → Conversational AI** → bot locale |
+
+You also need one spare **test phone number** on the instance and an AWS administrator who can use the AWS CLI.
+
+## Step 1: Get your agent's endpoint URL from Ringg
+
+Ringg's team sends you a WebSocket URL for each Ringg agent that should answer calls, and a token for Connect to send with every connection.
+
+| What | Example |
+| - | - |
+| Endpoint URL | `wss://<ringg-host>/pc/v1/amazon-connect/ws?agent_id=00000000-0000-4000-8000-000000000110&region=in` |
+| Token | A random secret you store in AWS Secrets Manager in Step 3 |
+
+The URL decides which Ringg agent answers, so each Ringg agent gets its own URL and its own external AI agent in Connect. Copy the URL in full, including everything after `?`.
+
+## Step 2: Create the conversational AI bot
+
+<Steps>
+  <Step title="Check the Connect assistant">
+    Make sure a **Connect assistant** is associated with your instance (AWS guide: "Initial set-up for AI agents").
+  </Step>
+  <Step title="Create the bot">
+    In the Amazon Connect admin website, go to **Routing → Flows → Conversational AI** and create a bot with your language's locale.
+  </Step>
+  <Step title="Set the intent and speech model">
+    Enable the **Connect Customer AI agent intent** (`AMAZON.QInConnectIntent`) as the bot's only intent, and set the locale's speech model to **Amazon Nova Sonic speech-to-speech**.
+  </Step>
+  <Step title="Build it">
+    Build the bot and create an alias.
+  </Step>
+</Steps>
+
+## Step 3: Store the token in AWS Secrets Manager
+
+Amazon Connect sends the token to Ringg on every connection. Store it in Secrets Manager, encrypted with a **customer-managed** KMS key (not `aws/secretsmanager`):
+
+```bash
+aws kms create-key --region <your-region> --description "Ringg AI integration"
+aws secretsmanager create-secret --region <your-region> --name ringg-ai-token \
+  --kms-key-id <key-id> --secret-string "<token from Ringg>"
+```
+
+* The key policy must let Amazon Connect decrypt the secret.
+* The secret's resource policy must allow Amazon Connect, with the conditions `aws:SourceAccount` (your account) and `aws:SourceArn` (your instance ARN).
+
+## Step 4: Register Ringg as an external AI agent
+
+Follow AWS's [Set up an external AI agent integration](https://docs.aws.amazon.com/connect/latest/adminguide/a2a-setup-external.html) with these values:
+
+| Setting | Value |
+| - | - |
+| Application type | `A2A_SERVER` |
+| Access URL | The endpoint URL from Step 1 (`ExternalUrlConfig.AccessUrl`) |
+| Auth | `API_KEY`, with the secret ARN from Step 3 (`AuthConfig.CredentialProviderIdentifier`) |
+| AI agent | Handoff configuration, audio streaming **enabled**, immediate handoff **enabled**, Ringg as the only collaborator |
+| Orchestrator | The reserved **Complete** tool (required) and **Escalate** (to hand callers to a person) |
+
+```bash
+aws appintegrations create-application --name <name> --namespace <namespace> \
+  --application-source-config '{"ExternalUrlConfig":{"AccessUrl":"<endpoint-url>"}}' \
+  --application-type A2A_SERVER \
+  --auth-config '{"AuthType":"API_KEY","CredentialProviderIdentifier":"<secret-arn>"}'
+aws connect create-integration-association --instance-id <instance-id> \
+  --integration-type APPLICATION --integration-arn <application-arn>
+aws qconnect create-ai-agent ...                # handoff, audio streaming on
+aws connect update-security-profile ...         # allow <application-arn>, THIRD_PARTY
+aws connect associate-security-profiles ...     # unversioned and versioned agent ARN
+aws qconnect create-ai-agent-version ...        # publish the AI agent
+```
+
+Then, on the **AI Agents** page, open **Default AI Agent Configurations** and select the new agent in the **Self Service** row.
+
+## Step 5: Create a test flow
+
+Create a new flow so your live flows stay untouched.
+
+<Steps>
+  <Step title="Create the flow">
+    Go to **Routing → Flows → Create flow** (inbound flow), for example "Ringg AI - test".
+  </Step>
+  <Step title="Turn on real-time analytics">
+    Add **Set recording and analytics behavior** and enable Contact Lens **real-time conversational analytics** for voice. AI agents require it.
+  </Step>
+  <Step title="Hand the call to Ringg">
+    Add **Connect assistant** (your assistant), then **Get customer input** with the conversational AI bot from Step 2. This is where the Ringg agent talks to the caller.
+  </Step>
+  <Step title="Route the outcome">
+    After **Get customer input**, add **Check contact attributes** on its **Default** output (namespace `Lex`, key `Session attributes`, attribute `Tool`):
+
+    * **Complete** → **Disconnect**, or your post-call steps.
+    * **Escalate** → **Set working queue** → **Transfer to queue**.
+
+    Route every **Error** branch (and **No match**) to **Set working queue** → **Transfer to queue**, so a caller is never stranded.
+  </Step>
+  <Step title="Publish">
+    Select **Save**, then **Publish**.
+  </Step>
+</Steps>
+
+## Step 6: Point a test number at the flow and call it
+
+<Steps>
+  <Step title="Route the test number">
+    Go to **Routing → Phone numbers**, open your test number and set **Flow / IVR** to the test flow. Your other numbers stay on their current flows.
+  </Step>
+  <Step title="Call the number">
+    Call the test number from any phone.
+
+    <Check>The Ringg agent answers and the call appears in Ringg **Logs** with its recording and transcript. Ask for a person and the call moves to your queue.</Check>
+  </Step>
+</Steps>
+
+To roll back, set the test number's flow back to its previous flow. When you go live, a **Distribute by percentage** block can send only a share of calls to Ringg at first.
+
+## Call features
+
+| Feature | Supported |
+| - | - |
+| Inbound calls | Yes |
+| Outbound calls | No |
+| Recording, transcript, analysis | Yes, recorded by Ringg |
+| Ending the call | When the agent ends the call, Connect follows the flow's **Complete** path |
+| Handing the caller to a person | The agent's [Call Transfer](/documentation/build-agents/customize-agent-behaviour/tools/system-tools#call-transfer) tool returns the call to the flow's **Escalate** path, for example **Transfer to queue**. The transfer target set in Ringg is not used. |
+| If Ringg drops mid-call | Connect follows the flow's **Error** branch |
+| Keypad input (DTMF) from the caller | No |
+| Caller's phone number in the agent | Not yet. The Connect contact ID is available to prompts and tools as `amazon_connect_contact_id`. |
+
+<Note>
+  Amazon Connect records the conversation's words in its AI agent traces for every turn, so the transcript is also visible in your Connect instance.
+</Note>
+
+## AWS usage
+
+Usage is billed to your AWS account at AWS's pricing:
+
+* **Amazon Connect** (call minutes and telephony) and **Connect AI agents**
+* The **conversational AI bot** (Amazon Lex with Nova Sonic speech-to-speech)
+* **Contact Lens** real-time conversational analytics
+* The **KMS key** and **Secrets Manager** secret
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+| - | - |
+| The call goes straight to the **Error** branch | The Access URL is wrong or incomplete (copy everything after `?`), or the external AI agent is not the **Self Service** default. |
+| The caller hears Connect's own bot instead of the Ringg agent | The bot's only intent is not `AMAZON.QInConnectIntent`, or the locale's speech model is not Nova Sonic speech-to-speech. |
+| The flow can't select the AI agent | The security profile does not allow the application, or the AI agent version is not published. |
+| The wrong Ringg agent answers | The Access URL carries another agent's `agent_id`. Each Ringg agent needs its own URL and external AI agent. |
+| Asking for a person ends the call instead | The orchestrator lacks the **Escalate** tool, or **Check contact attributes** has no **Escalate** branch. |
+
+## Next steps
+
+<Columns cols={3}>
+  <Card title="Call transfer" icon="phone-forwarded" href="/documentation/build-agents/customize-agent-behaviour/tools/system-tools#call-transfer">
+    Hand callers to a person.
+  </Card>
+  <Card title="Logs" icon="list" href="/documentation/monitor/logs">
+    See each Amazon Connect call.
+  </Card>
+  <Card title="Bring your own telephony" icon="phone" href="/documentation/inventory/phone-numbers/your-own-telephony/byot-overview">
+    Every supported provider.
+  </Card>
+</Columns>
