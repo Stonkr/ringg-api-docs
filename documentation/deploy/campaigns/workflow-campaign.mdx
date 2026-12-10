@@ -167,7 +167,15 @@ curl --request POST "https://prod-api.ringg.ai/ca/api/v0/workflow/$WORKFLOW_ID/t
   ISO 8601 time for the run to begin, at most 29 days ahead. Omit to start now.
 </ResponseField>
 <ResponseField name="call_slots" type="object">
-  [Calling windows](#calling-windows) for this run, in the same shapes and with the same slot rules as for a [workflow campaign](#start-a-workflow-campaign). Every Agent block of the run calls only inside them. With `scheduled_at`, every slot must end after it, and the last slot must end within 30 days of the request.
+  [Calling windows](#calling-windows) for this run, in the same shapes and with the same slot rules as for a [workflow campaign](#start-a-workflow-campaign). Every Agent block of the run calls only inside them. With `scheduled_at`, every slot must end after it, and the last slot must end within 30 days of the request. The example above uses `absolute`; for repeating hours, send `weekly`:
+
+  ```json
+  "call_slots": {
+    "mode": "weekly",
+    "until": "20/12/2026, 19:00",
+    "windows": [{ "days": ["mon", "tue", "wed", "thu", "fri"], "start": "10:00", "end": "13:00" }]
+  }
+  ```
 </ResponseField>
 <ResponseField name="timezone" type="string" default="Asia/Kolkata">
   Timezone for `call_slots`, and for a `scheduled_at` sent without an offset.
