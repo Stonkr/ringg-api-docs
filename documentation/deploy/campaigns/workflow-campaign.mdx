@@ -37,7 +37,7 @@ Set **Campaign type** to **Workflow** to start one run of a published [workflow]
 
 ## Calling windows
 
-**Limit to calling windows** (off by default) restricts when this campaign's calls go out. The editor works like the one on [other campaigns](/documentation/deploy/campaigns/create-a-campaign#calling-windows-rules). Through the API it is `call_slots`.
+**Limit to calling windows** (off by default) restricts when this campaign's calls go out. The editor works like the one on [other campaigns](/documentation/deploy/campaigns/create-a-campaign#calling-windows-rules). Through the API it is `call_slots`, which a [single run](#trigger-a-single-run) takes too, with the same behaviour for that run's calls.
 
 - A call goes out only when both a campaign window and the Agent block's own calling hours allow it. A window entirely outside a block's hours never dials from that block.
 - Only calls are restricted, including their retries. WhatsApp, Action and wait blocks run as usual, and a callback the contact asked for is placed at the time they asked.
@@ -136,7 +136,7 @@ The response returns before the leads are processed. `call_slots` (as stored, in
 
 ### Trigger a single run
 
-`POST /workflow/{workflow_id}/trigger` starts one run now, with the same two transliteration fields.
+`POST /workflow/{workflow_id}/trigger` starts one run, with the same calling window and transliteration fields.
 
 ```bash
 curl --request POST "https://prod-api.ringg.ai/ca/api/v0/workflow/$WORKFLOW_ID/trigger" \
@@ -145,7 +145,12 @@ curl --request POST "https://prod-api.ringg.ai/ca/api/v0/workflow/$WORKFLOW_ID/t
   --data '{
     "input_variables": { "callee_name": "Rahul", "callee_number": "+919876543210", "company": "Acme" },
     "transliterate_fields": ["callee_name", "company"],
-    "transliteration_language": "hi-IN"
+    "transliteration_language": "hi-IN",
+    "timezone": "Asia/Kolkata",
+    "call_slots": {
+      "mode": "absolute",
+      "intervals": [{ "start": "15/12/2026, 10:00", "end": "15/12/2026, 13:00" }]
+    }
   }'
 ```
 
@@ -161,8 +166,19 @@ curl --request POST "https://prod-api.ringg.ai/ca/api/v0/workflow/$WORKFLOW_ID/t
 <ResponseField name="scheduled_at" type="string">
   ISO 8601 time for the run to begin, at most 29 days ahead. Omit to start now.
 </ResponseField>
+<ResponseField name="call_slots" type="object">
+  [Calling windows](#calling-windows) for this run, in the same shapes and with the same slot rules as for a [workflow campaign](#start-a-workflow-campaign). Every Agent block of the run calls only inside them. With `scheduled_at`, every slot must end after it, and the last slot must end within 30 days of the request. The example above uses `absolute`; for repeating hours, send `weekly`:
+
+  ```json
+  "call_slots": {
+    "mode": "weekly",
+    "until": "20/12/2026, 19:00",
+    "windows": [{ "days": ["mon", "tue", "wed", "thu", "fri"], "start": "10:00", "end": "13:00" }]
+  }
+  ```
+</ResponseField>
 <ResponseField name="timezone" type="string" default="Asia/Kolkata">
-  Timezone for a `scheduled_at` sent without an offset.
+  Timezone for `call_slots`, and for a `scheduled_at` sent without an offset.
 </ResponseField>
 
 ```json
@@ -171,16 +187,17 @@ curl --request POST "https://prod-api.ringg.ai/ca/api/v0/workflow/$WORKFLOW_ID/t
   "started": true,
   "version_id": "9b2f4c1a-5d3e-4f7a-8c6b-1a2d3e4f5a6b",
   "scheduled_at": null,
-  "transliteration": { "fields": ["callee_name", "company"], "language": "hi-IN" }
+  "transliteration": { "fields": ["callee_name", "company"], "language": "hi-IN" },
+  "call_slots": [{ "start": "2026-12-15T04:30:00+00:00", "end": "2026-12-15T07:30:00+00:00" }]
 }
 ```
 
 Here the conversion happens during the request, with a limit of about 2 seconds. If it fails or takes longer, the run starts with the original values and the response does not say so. `transliteration` shows what you asked for, not what changed.
 
-Calling windows are a campaign setting: the trigger does not take `call_slots`.
+`call_slots` (as stored, in UTC) and `transliteration` appear in the response only when you send them.
 
 ### Errors
 
-Nothing is created when a request is rejected. `400` covers an unpublished workflow, a variable or language that can't be transliterated, calling slots that break the rules above, `call_slots` without `timezone`, and a `call_deadline` that is not after the start. A `call_slots` object with the wrong shape, a `call_deadline` that has passed, or a missing required workflow variable on the trigger, returns `422`. An unknown workflow, or an email recipient who isn't a workspace member, returns `404`. The trigger returns `502` if the run could not be started.
+Nothing is created when a request is rejected. `400` covers an unpublished workflow, a variable or language that can't be transliterated, calling slots that break the rules above, campaign `call_slots` without `timezone`, and a `call_deadline` that is not after the start. A `call_slots` object with the wrong shape, a `call_deadline` that has passed, or a missing required workflow variable on the trigger, returns `422`. An unknown workflow, or an email recipient who isn't a workspace member, returns `404`. The trigger returns `502` if the run could not be started.
 
 <RelatedTopics items={[["Workflows", "/documentation/build-agents/workflows/overview"], ["Build a workflow", "/documentation/build-agents/workflows/build-a-workflow"], ["Test and publish a workflow", "/documentation/build-agents/workflows/test-and-publish"], ["Workflow block reference", "/documentation/build-agents/workflows/block-reference"], ["Workflow runs in Logs", "/documentation/monitor/logs#workflow-runs"]]} />
