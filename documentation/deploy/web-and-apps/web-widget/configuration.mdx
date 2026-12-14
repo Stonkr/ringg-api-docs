@@ -11,8 +11,6 @@ import { RelatedTopics } from "/snippets/related-topics.mdx";
 
 `loadAgent` takes one object that controls how the [web widget](/documentation/deploy/web-and-apps/web-widget/overview) looks and starts on your page. The agent's prompt, voice and tools stay in the dashboard. Settings from the **Appearance** tab in [Web widget overview](/documentation/deploy/web-and-apps/web-widget/overview#appearance) are written into the copied snippet as these same fields.
 
-Options marked <Badge>2.0</Badge> need a `2.0.0-beta` CDN version. See [Pick a CDN version](/documentation/deploy/web-and-apps/web-widget/overview#install-the-widget).
-
 ## CDN bundles
 
 The CDN exposes `loadAgent` on `window` once the script has loaded. Two builds are published:
@@ -27,15 +25,15 @@ The ES build loaded as a plain `<script>` puts its internals on `window` and can
 <CodeGroup>
 ```html ES build
 <script type="module">
-  function loadAgentsCdn(version, done) {
+  function loadRinggWidget(version, done) {
     const stylesheet = document.createElement("link");
     stylesheet.rel = "stylesheet";
-    stylesheet.href = `https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@${version}/dist/style.css`;
+    stylesheet.href = `https://cdn.jsdelivr.net/npm/@ringg/web@${version}/dist/style.css`;
 
     const script = document.createElement("script");
     script.type = "module";
     script.onload = done;
-    script.src = `https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@${version}/dist/dv-agent.es.js`;
+    script.src = `https://cdn.jsdelivr.net/npm/@ringg/web@${version}/dist/dv-agent.es.js`;
 
     document.head.appendChild(stylesheet);
     document.head.appendChild(script);
@@ -45,14 +43,14 @@ The ES build loaded as a plain `<script>` puts its internals on `window` and can
 
 ```html UMD build
 <script>
-  function loadAgentsCdn(version, done) {
+  function loadRinggWidget(version, done) {
     const stylesheet = document.createElement("link");
     stylesheet.rel = "stylesheet";
-    stylesheet.href = `https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@${version}/dist/style.css`;
+    stylesheet.href = `https://cdn.jsdelivr.net/npm/@ringg/web@${version}/dist/style.css`;
 
     const script = document.createElement("script");
     script.onload = done;
-    script.src = `https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@${version}/dist/dv-agent.umd.js`;
+    script.src = `https://cdn.jsdelivr.net/npm/@ringg/web@${version}/dist/dv-agent.umd.js`;
 
     document.head.appendChild(stylesheet);
     document.head.appendChild(script);
@@ -64,7 +62,7 @@ The ES build loaded as a plain `<script>` puts its internals on `window` and can
 ## Full example
 
 ```javascript
-loadAgentsCdn("1.0.21", function () {
+loadRinggWidget("0.9.0", function () {
   loadAgent({
     agentId: "your-agent-id",
     authorization: "Bearer your-webcall-public-key",
@@ -107,15 +105,15 @@ loadAgentsCdn("1.0.21", function () {
 </ResponseField>
 
 <ResponseField name="bypassStartScreen" type="boolean" default="false">
-  A trigger click starts the `defaultTab` conversation directly. From 1.0.20.
+  A trigger click starts the `defaultTab` conversation directly.
 </ResponseField>
 
 <ResponseField name="bypassFeedbackScreen" type="boolean" default="false">
-  Skips the rating screen after a conversation. <Badge>2.0</Badge>
+  Skips the rating screen after a conversation.
 </ResponseField>
 
 <ResponseField name="defaultExpanded" type="boolean" default="false">
-  Opens the panel on page load. <Badge>2.0</Badge>
+  Opens the panel on page load.
 </ResponseField>
 
 <ResponseField name="title" type="string" default="Ringg AI Support">
@@ -127,7 +125,7 @@ loadAgentsCdn("1.0.21", function () {
 </ResponseField>
 
 <ResponseField name="logoUrl" type="string">
-  Logo in the header. From 1.0.10.
+  Logo in the header.
 </ResponseField>
 
 <ResponseField name="legalDisclaimer" type="{ text, links }">
@@ -135,7 +133,7 @@ loadAgentsCdn("1.0.21", function () {
 </ResponseField>
 
 <ResponseField name="typingWords" type="string[]" default="Thinking, Reasoning, Working on it, Almost there">
-  Words cycled while a reply is pending. <Badge>2.0</Badge>
+  Words cycled while a reply is pending.
 </ResponseField>
 
 <ResponseField name="theme" type="object">
@@ -159,7 +157,7 @@ loadAgentsCdn("1.0.21", function () {
 </ResponseField>
 
 <ResponseField name="eventLogs" type="{ enabled, showIds }" default="{ enabled: false }">
-  Shows a pill in the chat each time an [agent action](/documentation/deploy/web-and-apps/web-widget/data#agent-actions) fires. <Badge>2.0</Badge>
+  Shows a pill in the chat each time an [agent action](/documentation/deploy/web-and-apps/web-widget/data#agent-actions) fires.
 </ResponseField>
 
 ## Theme
@@ -183,7 +181,7 @@ Every color accepts a hex value or a CSS gradient string. [Components](/document
 </ResponseField>
 
 <ResponseField name="theme.agentBubbleColor" type="string">
-  Puts agent messages in a bubble of this color. Unset, they render as plain text. <Badge>2.0</Badge>
+  Puts agent messages in a bubble of this color. Unset, they render as plain text.
 </ResponseField>
 
 <ResponseField name="theme.textColor" type="string">
@@ -236,7 +234,7 @@ buttons: {
 </ResponseField>
 
 <ResponseField name="buttons.modalTrigger.icon.size" type="number" default="24">
-  Icon width and height in pixels. 25 on 1.0.
+  Icon width and height in pixels.
 </ResponseField>
 
 <ResponseField name="buttons.call.textBeforeCall" type="string" default="Start Call">
@@ -247,11 +245,9 @@ buttons: {
   Label on the start-chat button.
 </ResponseField>
 
-On 2.0, when both buttons show side by side, the defaults shorten to **Call** and **Chat**.
+When both buttons show side by side, the defaults shorten to **Call** and **Chat**.
 
 ## Position
-
-From 1.0.19.
 
 <ResponseField name="widgetPosition.triggerPlacement" type='"fixed" | "absolute"' default="fixed">
   `"fixed"` floats over the viewport. `"absolute"` places the widget inside the `ringg_ai_container` element.

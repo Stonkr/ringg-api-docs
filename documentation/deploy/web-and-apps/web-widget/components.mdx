@@ -15,8 +15,8 @@ In the dashboard: **Assistants → your agent → Embed & Widgets → Components
   <Card title="An installed widget" icon="globe" href="/documentation/deploy/web-and-apps/web-widget/overview">
     Components render only in the web widget's chat thread.
   </Card>
-  <Card title="A 2.0 widget version" icon="git-branch" href="/documentation/deploy/web-and-apps/web-widget/launch-checklist#version-pinning">
-    The 1.0 line can't render them; pin a `2.0.0-beta` build.
+  <Card title="An @ringg/web snippet" icon="git-branch" href="/documentation/deploy/web-and-apps/web-widget/launch-checklist#version-pinning">
+    The 1.0 builds of the older `@desivocal/agents-cdn` package can't render them.
   </Card>
   <Card title="A chat-mode embed" icon="message-square" href="/documentation/deploy/web-and-apps/web-widget/chat-mode">
     Components are designed for text conversations.
@@ -193,8 +193,8 @@ Components inherit the widget [theme](/documentation/deploy/web-and-apps/web-wid
   <Accordion title="Can I delete a component the prompt still mentions?">
     No. Ringg refuses to delete or turn off a component the prompt still mentions, with "Remove tool references from the prompt before deleting the tool." Remove the mention from the prompt first.
   </Accordion>
-  <Accordion title="Does it work on the 1.0 CDN version?">
-    No; see [Pick a CDN version](/documentation/deploy/web-and-apps/web-widget/overview#install-the-widget). The React Native and Flutter packages render them natively.
+  <Accordion title="Does it work on an older @desivocal/agents-cdn snippet?">
+    Not on its 1.0 builds. Copy a fresh snippet from the dashboard; see [Pick a CDN version](/documentation/deploy/web-and-apps/web-widget/overview#install-the-widget). The React Native and Flutter packages render them natively.
   </Accordion>
 </AccordionGroup>
 

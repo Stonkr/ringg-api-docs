@@ -52,14 +52,9 @@ Every visitor can read the snippet. It authenticates with the agent's webcall pu
   </Step>
 
   <Step title="Pick a CDN version">
-    The version selector on the snippet lists every published version, newest first, and starts on the newest.
+    The version selector on the snippet lists every stable `@ringg/web` release, newest first, and starts on the newest.
 
-    | Version | What you get |
-    |---|---|
-    | `1.0.x` (the npm `latest` tag) | Voice and chat, theme, buttons, positioning, feedback screen, lifecycle events. |
-    | `2.0.0-beta.x` | Everything in 1.0, plus [Components](/documentation/deploy/web-and-apps/web-widget/components), [agent actions](/documentation/deploy/web-and-apps/web-widget/data#agent-actions), [`data-ringg` attributes](/documentation/deploy/web-and-apps/web-widget/styling), `typingWords`, `agentBubbleColor` and `eventLogs`. Beta builds can change between releases. |
-
-    `loadAgentsCdn("latest", …)` resolves to the 1.0 line. Use it only while exploring, and ship an exact version you have tested.
+    `loadRinggWidget("latest", …)` follows the newest release. Use it only while exploring, and ship an exact version you have tested.
   </Step>
 
   <Step title="Copy the snippet">
@@ -67,20 +62,20 @@ Every visitor can read the snippet. It authenticates with the agent's webcall pu
 
     ```html Widget snippet
     <script>
-      function loadAgentsCdn(version, done) {
+      function loadRinggWidget(version, done) {
         const stylesheet = document.createElement("link");
         stylesheet.rel = "stylesheet";
-        stylesheet.href = `https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@${version}/dist/style.css`;
+        stylesheet.href = `https://cdn.jsdelivr.net/npm/@ringg/web@${version}/dist/style.css`;
 
         const script = document.createElement("script");
         script.onload = done;
-        script.src = `https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@${version}/dist/dv-agent.es.js`;
+        script.src = `https://cdn.jsdelivr.net/npm/@ringg/web@${version}/dist/dv-agent.es.js`;
 
         document.head.appendChild(stylesheet);
         document.head.appendChild(script);
       }
 
-      loadAgentsCdn("1.0.21", function () {
+      loadRinggWidget("0.9.0", function () {
         loadAgent({
           agentId: "your-agent-id",
           authorization: "Bearer your-webcall-public-key",
@@ -94,7 +89,7 @@ Every visitor can read the snippet. It authenticates with the agent's webcall pu
     The snippet loads `dv-agent.es.js` as a plain `<script>`, which can overwrite page globals such as jQuery's `$`. On a non-module page use `dv-agent.umd.js` ([CDN bundles](/documentation/deploy/web-and-apps/web-widget/configuration#cdn-bundles)).
     </Warning>
 
-    If no trigger button appears, check that the script and stylesheet loaded without console errors and that `loadAgent` runs inside the `loadAgentsCdn` callback.
+    If no trigger button appears, check that the script and stylesheet loaded without console errors and that `loadAgent` runs inside the `loadRinggWidget` callback.
   </Step>
 
   <Step title="Allow the CDN in your CSP">
@@ -105,7 +100,7 @@ Every visitor can read the snippet. It authenticates with the agent's webcall pu
 <Check>The trigger button appears at the bottom right. Clicking it opens the start screen; starting a call asks for microphone permission, then connects to the agent. The call appears in [Logs](/documentation/monitor/logs) with call type **Webcall**.</Check>
 
 <Prompt description="Hand the install to Claude, Cursor or ChatGPT. Fill in the two placeholders first." actions={["copy", "cursor"]}>
-Add the Ringg AI web widget to this site. Before the closing body tag, load https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@1.0.21/dist/style.css as a stylesheet and https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@1.0.21/dist/dv-agent.umd.js as a script; use dv-agent.es.js instead only if the page is a module script or goes through a bundler. In the script's onload callback, call loadAgent with an object that has agentId: "AGENT_ID", authorization: "Bearer WEBCALL_PUBLIC_KEY" and defaultTab: "audio". If the site sends a Content-Security-Policy, add https://cdn.jsdelivr.net to script-src and style-src. Do not add any other key to the snippet. Tell me which files you changed.
+Add the Ringg AI web widget to this site. Before the closing body tag, load https://cdn.jsdelivr.net/npm/@ringg/web@0.9.0/dist/style.css as a stylesheet and https://cdn.jsdelivr.net/npm/@ringg/web@0.9.0/dist/dv-agent.umd.js as a script; use dv-agent.es.js instead only if the page is a module script or goes through a bundler. In the script's onload callback, call loadAgent with an object that has agentId: "AGENT_ID", authorization: "Bearer WEBCALL_PUBLIC_KEY" and defaultTab: "audio". If the site sends a Content-Security-Policy, add https://cdn.jsdelivr.net to script-src and style-src. Do not add any other key to the snippet. Tell me which files you changed.
 </Prompt>
 
 Building a Flutter app? Choose **Flutter** above the snippet instead of **Web**, add the `ringg_flutter` package ([mobile guide](/documentation/deploy/web-and-apps/mobile-apps/install), Flutter view), then create the controller where your app starts. Replace `clientOrigin` with your real application ID and add the same string to **Allowed clients** (use `ios://` for the iOS build).
@@ -138,7 +133,7 @@ Set the widget's theme, size and branding before you copy the snippet. A live pr
 | **Size**: **Width** | 280–600 px, steps of 10 | 400 px |
 | **Size**: **Height** | 300–700 px, steps of 10 | 456 px |
 | **Size**: **Radius** | 0–40 px | 16 px |
-| **Branding** | **Title**, **Description**, **Logo URL** (logo needs widget v1.0.10 or later) | Empty |
+| **Branding** | **Title**, **Description**, **Logo URL** | Empty |
 | **Feedback screen** | **Title**, **Description**, **Placeholder**, **Submit Button Text**, **Stars count** (3–5), star colours **Filled** and **Empty** | 5 stars, `#FBBF24` filled, `#D1D5DB` empty |
 
 <Frame caption="Appearance with the live preview">

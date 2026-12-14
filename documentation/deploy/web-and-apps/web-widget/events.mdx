@@ -12,7 +12,7 @@ Events the agent fires on purpose during a conversation (focus a field, open a m
 ## Before you start
 
 <Card title="An installed widget" icon="globe" href="/documentation/deploy/web-and-apps/web-widget/overview" horizontal>
-  The events fire from CDN version 1.0.17 onward.
+  Every `@ringg/web` release fires these events.
 </Card>
 
 ## Event reference
@@ -22,7 +22,7 @@ Events the agent fires on purpose during a conversation (focus a field, open a m
 | `ringg:widget_status` | The panel opens or closes. | `status`: `"maximised"` or `"minimised"`. `mode`: `"audio"` or `"text"`. |
 | `ringg:conversation_status` | A call or chat starts or ends. | `status`: `"started"` or `"ended"`. `mode`. `callId`. |
 | `ringg:feedback_status` | The visitor submits or skips the rating. | `status`: `"submitted"` or `"skipped"`. `callId`. `rating` (submitted only). |
-| `ringg:calendar_booking` | A legacy calendar or form is shown or completed. On `2.0.0-beta` builds it also fires for every [component](/documentation/deploy/web-and-apps/web-widget/components) shown and every button tap on one, not only calendars. | `status`: `"shown"` or `"confirmed"`. `componentId`. `message` (confirmed only). |
+| `ringg:calendar_booking` | A legacy calendar or form is shown or completed. It also fires for every [component](/documentation/deploy/web-and-apps/web-widget/components) shown and every button tap on one, not only calendars. | `status`: `"shown"` or `"confirmed"`. `componentId`. `message` (confirmed only). |
 
 ## Send events to analytics
 

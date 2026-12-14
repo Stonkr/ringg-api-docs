@@ -54,13 +54,13 @@ To pin exact files, match the version and the bundle your loader uses:
 
 <CodeGroup>
 ```text ES build
-script-src 'self' https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@1.0.21/dist/dv-agent.es.js;
-style-src 'self' https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@1.0.21/dist/style.css;
+script-src 'self' https://cdn.jsdelivr.net/npm/@ringg/web@0.9.0/dist/dv-agent.es.js;
+style-src 'self' https://cdn.jsdelivr.net/npm/@ringg/web@0.9.0/dist/style.css;
 ```
 
 ```text UMD build
-script-src 'self' https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@1.0.21/dist/dv-agent.umd.js;
-style-src 'self' https://cdn.jsdelivr.net/npm/@desivocal/agents-cdn@1.0.21/dist/style.css;
+script-src 'self' https://cdn.jsdelivr.net/npm/@ringg/web@0.9.0/dist/dv-agent.umd.js;
+style-src 'self' https://cdn.jsdelivr.net/npm/@ringg/web@0.9.0/dist/style.css;
 ```
 </CodeGroup>
 
@@ -68,10 +68,10 @@ When you upgrade, change the loader version and the CSP paths in the same deploy
 
 ## Version pinning
 
-Ship the exact version you tested, the same string in `loadAgentsCdn` and in your CSP:
+Ship the exact version you tested, the same string in `loadRinggWidget` and in your CSP:
 
 ```javascript
-loadAgentsCdn("1.0.21", function () {
+loadRinggWidget("0.9.0", function () {
   loadAgent({
     agentId: "your-agent-id",
     authorization: "Bearer your-webcall-public-key",
@@ -79,7 +79,7 @@ loadAgentsCdn("1.0.21", function () {
 });
 ```
 
-`latest` follows the 1.0 line and moves when a new 1.0 release is published. [Components](/documentation/deploy/web-and-apps/web-widget/components) and [`data-ringg` styling](/documentation/deploy/web-and-apps/web-widget/styling) need a `2.0.0-beta` version.
+`latest` follows the newest release and moves each time one is published.
 
 ## Browser QA
 
