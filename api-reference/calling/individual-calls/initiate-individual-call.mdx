@@ -31,7 +31,7 @@ The response's `data.call_id` identifies the call in [call details](/api-referen
 `call_config` overrides the agent's settings for this call only:
 
 - `max_call_length` (seconds), `idle_timeout_warning` and `idle_timeout_end` (seconds of silence);
-- `call_time`: `call_start_time`, `call_end_time` (`HH:MM`) and `timezone`, the window the call may be placed in, and `scheduled_at` to place the call later;
+- `call_time`: `call_start_time`, `call_end_time` (`HH:MM`) and `timezone`, the window the call may be placed in, `weekly_schedule` for [different hours on different days](#calling-days-and-hours), and `scheduled_at` to place the call later;
 - `call_retry_config`: `retry_count`, and the wait in minutes before retrying a busy (`retry_busy`), unanswered (`retry_not_picked`) or failed (`retry_failed`) call.
 
 ```json
@@ -56,6 +56,31 @@ The response's `data.call_id` identifies the call in [call details](/api-referen
 ```
 
 The response says "Call has been scheduled successfully for …" and returns `data.scheduled_at`, `data.scheduled_timezone` and `data.scheduled_time_utc`.
+
+## Calling days and hours
+
+`call_config.call_time.weekly_schedule` limits this call to some days, each with its own hours, in the same format as on the [agent](/api-reference/agents/create-agent#different-hours-on-different-days). Days that no window lists get no calls, and a retry waits for the next open window.
+
+| You send | The call uses |
+|---|---|
+| no `weekly_schedule` | the agent's `weekly_schedule`, if it has one |
+| a `weekly_schedule` list | your list, in place of the agent's whole list |
+| `"weekly_schedule": null` | no weekly schedule: every day within `call_start_time`–`call_end_time` |
+
+```json
+{
+  "call_config": {
+    "call_time": {
+      "timezone": "Asia/Kolkata",
+      "weekly_schedule": [
+        { "days": ["mon", "tue", "wed", "thu", "fri"], "start": "10:00", "end": "17:00" }
+      ]
+    }
+  }
+}
+```
+
+A window without `start` and `end` uses `call_start_time`–`call_end_time`: the values you send, or the agent's.
 
 ## Call limits and deadlines
 
@@ -93,8 +118,8 @@ The workspace and agent [call limits](/documentation/manage-account/call-limits)
 | `401` | `X-API-KEY` is missing or the key was regenerated. |
 | `400` | No caller number and no outbound numbers on the agent version, a Ringg test number as the caller number, or a missing variable in `custom_args_values`. |
 | `402` | The balance, or the available credit limit, does not cover the call. |
-| `422` | A required field is missing or has the wrong type, or both `from_number_id` and `from_number` are set. |
-| The call stays `registered` | The current time is outside `call_time`, or a call limit is holding it (`call_sub_status` `FREQUENCY_DEFERRED`). |
+| `422` | A required field is missing or has the wrong type, both `from_number_id` and `from_number` are set, or `weekly_schedule` is invalid (see [the rules](/api-reference/agents/create-agent#validation-rules)). |
+| The call stays `registered` | The current time is outside `call_time` or on a day `weekly_schedule` leaves out, or a call limit is holding it (`call_sub_status` `FREQUENCY_DEFERRED`). |
 | The agent says the wrong name or value | A `custom_args_values` key does not match the variable name in the prompt. |
 
 <RelatedTopics items={[["Initiate individual call (number pool)", "/api-reference/calling/individual-calls/initiate-individual-call-v2"]]} />
