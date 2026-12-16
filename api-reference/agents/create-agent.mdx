@@ -32,7 +32,7 @@ The prompt fields become the agent's prompt sections, in this order:
 
 | Field | What it controls | Default |
 |---|---|---|
-| `call_time` | Daily calling window: `call_start_time` and `call_end_time` (`HH:MM`, 24-hour) in `timezone` | `09:00`–`21:00`, `Asia/Kolkata` |
+| `call_time` | Daily calling window: `call_start_time` and `call_end_time` (`HH:MM`, 24-hour) in `timezone`. `weekly_schedule` sets [different hours on different days](#different-hours-on-different-days) | `09:00`–`21:00` every day, `Asia/Kolkata` |
 | `max_call_length` | Hard cap on call length, in seconds (10–3600) | `240` |
 | `idle_timeout_warning` | Seconds of caller silence (0–600) before the agent asks if they are still there; `0` turns the check-in off | `5` |
 | `idle_timeout_end` | Seconds of caller silence (1–600) before the call ends; must be greater than `idle_timeout_warning` | `10` |
@@ -73,13 +73,47 @@ Outbound calls placed outside the window wait for the next opening, and so do re
 Use the `Region/City` form. `IST`, `PST` and `CST` are rejected. `EST`, `MST`, `HST` and `GMT` are accepted but never change for daylight saving, so an agent on `EST` calls an hour late for most of the year compared with `America/New_York`.
 </Warning>
 
+### Different hours on different days
+
+`call_time.weekly_schedule` is a list of windows. Each window lists `days` (`mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`) and, optionally, its own `start` and `end`:
+
+- a window without `start` and `end` uses `call_start_time`–`call_end_time`;
+- a day that no window lists gets no calls;
+- a day can be in several windows, for split hours such as `09:00`–`12:00` and `14:00`–`18:00`;
+- a window whose `end` is not after its `start` runs past midnight and belongs to the day it opened: a Saturday `22:00`–`02:00` window covers Sunday 01:00. `00:00`–`00:00` is the whole day.
+
+Without `weekly_schedule` (or with `null`), the agent calls every day within `call_start_time`–`call_end_time`, as before.
+
+This agent calls 08:00–20:00 on Monday, 09:00–18:00 on Tuesday, 09:00–21:00 Wednesday to Friday, 16:00–20:00 on Saturday, and never on Sunday. A retry that falls on Sunday afternoon waits until Monday 08:00.
+
+```json
+{
+  "call_config": {
+    "call_time": {
+      "call_start_time": "09:00",
+      "call_end_time": "21:00",
+      "timezone": "Asia/Kolkata",
+      "weekly_schedule": [
+        { "days": ["mon"], "start": "08:00", "end": "20:00" },
+        { "days": ["tue"], "start": "09:00", "end": "18:00" },
+        { "days": ["wed", "thu", "fri"] },
+        { "days": ["sat"], "start": "16:00", "end": "20:00" }
+      ]
+    }
+  }
+}
+```
+
+The days and hours are read in `timezone`. To change them later, send the new list with `edit_call_config`; it replaces the whole list, and `null` removes it.
+
 ### Validation rules
 
 The request fails, rather than the agent's later calls, when:
 
 - a time is not zero-padded 24-hour (`09:00` works, `9:00` and `9:00 AM` do not);
 - `idle_timeout_warning` is not less than `idle_timeout_end`;
-- `background_audio_config.volume` is outside `0.0`–`1.0` (send `0.5`, not `50`).
+- `background_audio_config.volume` is outside `0.0`–`1.0` (send `0.5`, not `50`);
+- `weekly_schedule` is an empty list, has more than 21 windows, uses a day other than `mon`–`sun`, lists a day twice in one window, or gives only one of a window's `start` and `end`.
 
 ## Notes
 
