@@ -1,0 +1,26 @@
+---
+openapi: post /workflow/{workflow_id}/trigger
+description: "Start one run of a published workflow for one contact with the variable values you send, optionally scheduled, inside calling windows, with transliterated names."
+related:
+  - "Workflow campaign": /documentation/deploy/campaigns/workflow-campaign#trigger-a-single-run
+  - "Test and publish a workflow": /documentation/build-agents/workflows/test-and-publish
+---
+
+import { RelatedTopics } from "/snippets/related-topics.mdx";
+
+Use it to start a workflow from your own system, for example when a customer misses a payment. For a whole list of contacts, [start a workflow campaign](/api-reference/workflows/start-workflow-campaign) instead.
+
+```bash
+curl --request POST "$RINGG_API_URL/workflow/$WORKFLOW_ID/trigger" \
+  --header "X-API-KEY: $RINGG_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "input_variables": { "callee_name": "Rahul", "callee_number": "+919876543210" }
+  }'
+```
+
+The response returns when the run starts, not when it ends. Follow it with [Get workflow run](/api-reference/workflows/get-workflow-run), using the returned `run_id`.
+
+Calling windows, transliteration and the errors are explained in [Workflow campaign: trigger a single run](/documentation/deploy/campaigns/workflow-campaign#trigger-a-single-run).
+
+<RelatedTopics items={[["Workflow campaign", "/documentation/deploy/campaigns/workflow-campaign#trigger-a-single-run"], ["Test and publish a workflow", "/documentation/build-agents/workflows/test-and-publish"]]} />

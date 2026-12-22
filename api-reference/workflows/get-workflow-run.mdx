@@ -1,0 +1,25 @@
+---
+openapi: get /workflow/runs/{run_id}/timeline
+description: "Read one workflow run: its status, the blocks it went through with each call's attempts, the next block, and any error in plain words."
+related:
+  - "Workflow runs in Logs": /documentation/monitor/logs#workflow-runs
+---
+
+import { RelatedTopics } from "/snippets/related-topics.mdx";
+
+Poll it after [Trigger a workflow run](/api-reference/workflows/trigger-workflow-run) until `state` is `completed`, `failed` or `cancelled`.
+
+## States
+
+| `state` | Meaning |
+|---|---|
+| `started` | The run was created and no block has run yet |
+| `waiting` | Paused, for example on a Wait block or until a scheduled start |
+| `live` | A block is running |
+| `completed` | The run reached an Outcome block, see `summary.outcome` |
+| `failed` | A block failed, see the failed step's `error` |
+| `cancelled` | The run or its campaign was stopped |
+
+A step with `status` `failed` carries `error`, a sentence you can show to your team, and `error_detail`, the raw text to quote to support.
+
+<RelatedTopics items={[["Workflow runs in Logs", "/documentation/monitor/logs#workflow-runs"], ["List workflow runs", "/api-reference/workflows/list-workflow-runs"]]} />

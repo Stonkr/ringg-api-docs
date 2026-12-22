@@ -63,7 +63,7 @@ Send requests to your region's base URL, `$RINGG_API_URL` ([Regions](/get-starte
 
 ### Start a workflow campaign
 
-`POST /workflow/{workflow_id}/campaign` takes the leads as JSON and starts one run per lead.
+`POST /workflow/{workflow_id}/campaign` takes the leads as JSON and starts one run per lead. Full reference: [Start a workflow campaign](/api-reference/workflows/start-workflow-campaign).
 
 ```bash
 curl --request POST "$RINGG_API_URL/workflow/$WORKFLOW_ID/campaign" \
@@ -136,7 +136,7 @@ The response returns before the leads are processed. `call_slots` (as stored, in
 
 ### Trigger a single run
 
-`POST /workflow/{workflow_id}/trigger` starts one run, with the same calling window and transliteration fields.
+`POST /workflow/{workflow_id}/trigger` starts one run, with the same calling window and transliteration fields. Full reference: [Trigger a workflow run](/api-reference/workflows/trigger-workflow-run); follow the run with [List workflow runs](/api-reference/workflows/list-workflow-runs) and [Get workflow run](/api-reference/workflows/get-workflow-run).
 
 ```bash
 curl --request POST "$RINGG_API_URL/workflow/$WORKFLOW_ID/trigger" \

@@ -385,6 +385,19 @@
             "icon": "phone"
           },
           {
+            "group": "Workflows",
+            "tag": "NEW",
+            "pages": [
+              "api-reference/workflows/list-workflows",
+              "api-reference/workflows/trigger-workflow-run",
+              "api-reference/workflows/start-workflow-campaign",
+              "api-reference/workflows/list-workflow-runs",
+              "api-reference/workflows/get-workflow-run",
+              "api-reference/workflows/get-outcome-labels"
+            ],
+            "icon": "workflow"
+          },
+          {
             "group": "Monitoring",
             "pages": [
               {

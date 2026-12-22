@@ -1,0 +1,33 @@
+---
+openapi: post /workflow/{workflow_id}/campaign
+description: "Start a campaign that runs a published workflow once per lead, with calling windows, deadlines and transliteration."
+related:
+  - "Workflow campaign": /documentation/deploy/campaigns/workflow-campaign#start-a-workflow-campaign
+  - "Get large campaign upload status": /api-reference/calling/large-campaigns/get-large-campaign-upload-status
+---
+
+import { RelatedTopics } from "/snippets/related-topics.mdx";
+
+Each lead becomes one workflow run, so the campaign can call, message, wait and branch for every contact.
+
+```bash
+curl --request POST "$RINGG_API_URL/workflow/$WORKFLOW_ID/campaign" \
+  --header "X-API-KEY: $RINGG_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "campaign_name": "December renewals",
+    "leads": [
+      {
+        "mobile_number": "+919876543210",
+        "name": "Rahul",
+        "custom_args": { "callee_name": "Rahul", "callee_number": "+919876543210" }
+      }
+    ]
+  }'
+```
+
+The response returns before the leads are processed. Poll [Get large campaign upload status](/api-reference/calling/large-campaigns/get-large-campaign-upload-status) with `bulk_list_id` until the campaign is `ongoing`, then follow its runs with [List workflow runs](/api-reference/workflows/list-workflow-runs) and the `bulk_list_id` filter. A list that is being transliterated can stay `processing` for several minutes.
+
+Calling windows, deadlines and transliteration are explained in [Workflow campaign](/documentation/deploy/campaigns/workflow-campaign#start-a-workflow-campaign).
+
+<RelatedTopics items={[["Workflow campaign", "/documentation/deploy/campaigns/workflow-campaign#start-a-workflow-campaign"], ["Get large campaign upload status", "/api-reference/calling/large-campaigns/get-large-campaign-upload-status"]]} />
