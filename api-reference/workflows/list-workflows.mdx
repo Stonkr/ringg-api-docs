@@ -1,0 +1,13 @@
+---
+openapi: get /workflow
+description: "List the workflows in your workspace with paging, filter by status or name, and find the workflow_id to trigger or start as a campaign."
+related:
+  - "Workflows": /documentation/build-agents/workflows/overview
+  - "Workflow campaign": /documentation/deploy/campaigns/workflow-campaign
+---
+
+import { RelatedTopics } from "/snippets/related-topics.mdx";
+
+Only a workflow with `status` `active` has a published version. [Trigger a run](/api-reference/workflows/trigger-workflow-run) and [start a campaign](/api-reference/workflows/start-workflow-campaign) on a `draft` workflow return `400`.
+
+<RelatedTopics items={[["Workflows", "/documentation/build-agents/workflows/overview"], ["Workflow campaign", "/documentation/deploy/campaigns/workflow-campaign"]]} />

@@ -1,0 +1,19 @@
+---
+openapi: get /workflow/runs
+description: "List workflow runs with their contact, status, outcome and calls placed, filtered by workflow, campaign, status, outcome, date or contact."
+related:
+  - "Workflow runs in Logs": /documentation/monitor/logs#workflow-runs
+---
+
+import { RelatedTopics } from "/snippets/related-topics.mdx";
+
+This is the same list as the Workflows tab in Logs. Repeat a filter parameter to match several values, for example `?status=failed&status=cancelled`.
+
+```bash
+curl "$RINGG_API_URL/workflow/runs?workflow_id=$WORKFLOW_ID&status=completed&outcome=Converted&limit=50" \
+  --header "X-API-KEY: $RINGG_API_KEY"
+```
+
+To read the calls a run placed, open the run with [Get workflow run](/api-reference/workflows/get-workflow-run); each call step carries a `call_id` for [Get call details](/api-reference/monitoring/call-history/get-call-details).
+
+<RelatedTopics items={[["Workflow runs in Logs", "/documentation/monitor/logs#workflow-runs"], ["Get workflow run", "/api-reference/workflows/get-workflow-run"]]} />

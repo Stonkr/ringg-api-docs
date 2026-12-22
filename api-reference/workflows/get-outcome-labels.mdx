@@ -1,0 +1,12 @@
+---
+openapi: get /workflow/outcome-labels
+description: "Read the workspace's outcome labels, the values an Outcome block records on a run and the list runs can be filtered by."
+related:
+  - "Workflow block reference": /documentation/build-agents/workflows/block-reference
+---
+
+import { RelatedTopics } from "/snippets/related-topics.mdx";
+
+Pass a label as `outcome` to [List workflow runs](/api-reference/workflows/list-workflow-runs) to find the runs that ended that way. Labels are managed in the workflow editor, on the Outcome block.
+
+<RelatedTopics items={[["Workflow block reference", "/documentation/build-agents/workflows/block-reference"], ["List workflow runs", "/api-reference/workflows/list-workflow-runs"]]} />

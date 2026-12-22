@@ -43,6 +43,10 @@
     {
       "name": "knowledgebase",
       "description": "Endpoints for managing knowledge bases."
+    },
+    {
+      "name": "workflow",
+      "description": "Endpoints for running workflows and following their runs."
     }
   ],
   "paths": {
@@ -11147,6 +11151,1629 @@
                   "properties": {
                     "message": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflow": {
+      "get": {
+        "tags": [
+          "workflow"
+        ],
+        "summary": "List Workflows",
+        "x-mint": {
+          "metadata": {
+            "og:title": "List Workflows | Ringg AI"
+          }
+        },
+        "description": "Lists the workflows in the workspace with paging, newest changes first. Use it to find the `workflow_id` that [Trigger a workflow run](/api-reference/workflows/trigger-workflow-run) and [Start a workflow campaign](/api-reference/workflows/start-workflow-campaign) need. Only a workflow with status `active` has a published version to run.",
+        "operationId": "listWorkflows",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only workflows in this status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "scheduled",
+                "triggering",
+                "active",
+                "paused",
+                "archived"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Part of the workflow name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size, 1 to 100 (default 20).",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Workflows to skip (default 0).",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workflows returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "Workflow ID",
+                            "example": "65ad346d-7bf5-4fa0-bf51-1ae982a1ec3f"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Payment reminder follow-up"
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "draft",
+                              "scheduled",
+                              "triggering",
+                              "active",
+                              "paused",
+                              "archived"
+                            ],
+                            "example": "active"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "entry_node_id": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The first block of the workflow."
+                          }
+                        }
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "example": 42
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "example": 20
+                    },
+                    "offset": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid credentials"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflow/{workflow_id}/trigger": {
+      "post": {
+        "tags": [
+          "workflow"
+        ],
+        "summary": "Trigger a Workflow Run",
+        "x-mint": {
+          "metadata": {
+            "og:title": "Trigger a Workflow Run | Ringg AI"
+          }
+        },
+        "description": "Starts one run of a published workflow with the variable values you send, for one contact. Runs the latest published version. The call blocks of the run place real calls and use credits. The response returns as soon as the run starts; follow it with [Get workflow run](/api-reference/workflows/get-workflow-run).",
+        "operationId": "triggerWorkflowRun",
+        "parameters": [
+          {
+            "name": "workflow_id",
+            "in": "path",
+            "required": true,
+            "description": "The workflow's ID, from [List workflows](/api-reference/workflows/list-workflows) or the address bar of the workflow editor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "input_variables": {
+                    "type": "object",
+                    "description": "Values for the workflow's variables, for example `callee_name`, `callee_number` and any custom variable the workflow reads. A required variable that is missing returns `422`.",
+                    "example": {
+                      "callee_name": "Rahul",
+                      "callee_number": "+919876543210",
+                      "company": "Acme"
+                    }
+                  },
+                  "scheduled_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "(Optional) ISO 8601 time for the run to begin. The run is created now and its first block waits until then. A time without an offset is read in `timezone`. Must be in the future and at most 29 days ahead. Omit to start now.",
+                    "example": "2026-12-24T10:00:00+05:30"
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "default": "Asia/Kolkata",
+                    "description": "IANA timezone for `call_slots`, and for a `scheduled_at` sent without an offset.",
+                    "example": "Asia/Kolkata"
+                  },
+                  "call_slots": {
+                    "description": "(Optional) Exact windows the run's calls may be dialled in, read in `timezone`. `absolute` lists dated intervals (`DD/MM/YYYY, HH:MM`); `weekly` repeats day-of-week windows (`HH:MM`). Each slot is 1 minute to 24 hours, not in the past, and the last must end at least 5 minutes from now; overlapping slots are merged, up to 100 in all. Send `timezone` with it.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "mode",
+                          "intervals"
+                        ],
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "absolute"
+                            ]
+                          },
+                          "intervals": {
+                            "type": "array",
+                            "maxItems": 500,
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "start",
+                                "end"
+                              ],
+                              "properties": {
+                                "start": {
+                                  "type": "string",
+                                  "example": "18/10/2026, 10:00"
+                                },
+                                "end": {
+                                  "type": "string",
+                                  "example": "18/10/2026, 13:00"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "mode",
+                          "until",
+                          "windows"
+                        ],
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "weekly"
+                            ]
+                          },
+                          "until": {
+                            "type": "string",
+                            "description": "`DD/MM/YYYY, HH:MM`. Windows repeat from `campaign_start_time` (or now) until this time, at most 90 days.",
+                            "example": "31/10/2026, 18:00"
+                          },
+                          "windows": {
+                            "type": "array",
+                            "maxItems": 21,
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "days",
+                                "start",
+                                "end"
+                              ],
+                              "properties": {
+                                "days": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mon",
+                                      "tue",
+                                      "wed",
+                                      "thu",
+                                      "fri",
+                                      "sat",
+                                      "sun"
+                                    ]
+                                  },
+                                  "example": [
+                                    "mon",
+                                    "wed",
+                                    "fri"
+                                  ]
+                                },
+                                "start": {
+                                  "type": "string",
+                                  "example": "10:00"
+                                },
+                                "end": {
+                                  "type": "string",
+                                  "example": "13:00"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "transliterate_fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "(Optional) `callee_name` and/or names of the workflow's variables to convert into another script before the run starts. The conversion happens during the request with a limit of about 2 seconds; if it fails or takes longer, the run starts with the original values.",
+                    "example": [
+                      "callee_name",
+                      "company"
+                    ]
+                  },
+                  "transliteration_language": {
+                    "type": "string",
+                    "description": "`hi-IN`, `ta-IN`, `te-IN`, `kn-IN`, `ml-IN`, `od-IN`, `pa-IN`, `ar-AE`, `ms-MY`, `zh-CN`, `my-MM`, `en-IN` or `en-US`. Defaults to the language of the first Agent block's agent.",
+                    "example": "hi-IN"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The run started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "run_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "Use it with the run endpoints.",
+                      "example": "123e4567-e89b-12d3-a456-426614174000"
+                    },
+                    "started": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "version_id": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The published version the run uses."
+                    },
+                    "scheduled_at": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "When the first block will run (UTC); `null` means it started now."
+                    },
+                    "transliteration": {
+                      "type": "object",
+                      "description": "Present only when you asked for transliteration.",
+                      "properties": {
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "language": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "call_slots": {
+                      "type": "array",
+                      "description": "The stored calling windows, merged, in UTC. Present only when you sent `call_slots`.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "start": {
+                            "type": "string"
+                          },
+                          "end": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request - The workflow has no published version (or no blocks), a variable or language can't be transliterated, or the calling slots break the rules.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Workflow has no nodes"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid credentials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found - No workflow with this ID in the workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Workflow not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity - A required workflow variable is missing, or `call_slots` or `scheduled_at` is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Missing required workflow variable: callee_number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway - The run could not be started. Try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Workflow engine did not accept the run (orchestrator unreachable or disabled)."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflow/{workflow_id}/campaign": {
+      "post": {
+        "tags": [
+          "workflow"
+        ],
+        "summary": "Start a Workflow Campaign",
+        "x-mint": {
+          "metadata": {
+            "og:title": "Start a Workflow Campaign | Ringg AI"
+          }
+        },
+        "description": "Starts a campaign that runs a published workflow once per lead. Send the leads in the request; duplicate numbers are skipped. The response returns before the leads are processed: poll [Get large campaign upload status](/api-reference/calling/large-campaigns/get-large-campaign-upload-status) with the returned `bulk_list_id` until the campaign is `ongoing`. Calls place real calls and use credits.",
+        "operationId": "startWorkflowCampaign",
+        "parameters": [
+          {
+            "name": "workflow_id",
+            "in": "path",
+            "required": true,
+            "description": "The workflow's ID, from [List workflows](/api-reference/workflows/list-workflows) or the address bar of the workflow editor.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "campaign_name",
+                  "leads"
+                ],
+                "properties": {
+                  "campaign_name": {
+                    "type": "string",
+                    "description": "Name shown in Campaigns.",
+                    "example": "December renewals"
+                  },
+                  "leads": {
+                    "type": "array",
+                    "description": "One object per contact.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "mobile_number"
+                      ],
+                      "properties": {
+                        "mobile_number": {
+                          "type": "string",
+                          "description": "With country code.",
+                          "example": "+919876543210"
+                        },
+                        "name": {
+                          "type": "string",
+                          "example": "Rahul"
+                        },
+                        "custom_args": {
+                          "type": "object",
+                          "description": "The workflow's variables for this lead, including `callee_name` and `callee_number`.",
+                          "example": {
+                            "callee_name": "Rahul",
+                            "callee_number": "+919876543210",
+                            "company": "Acme"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "start_time": {
+                    "type": "string",
+                    "description": "(Optional) ISO 8601 time to start, for example `2026-12-05T10:00:00+05:30`. Without an offset it is read as UTC. Omit, or send a past time, to start now.",
+                    "example": "2026-12-05T10:00:00+05:30"
+                  },
+                  "call_slots": {
+                    "description": "(Optional) Exact windows the run's calls may be dialled in, read in `timezone`. `absolute` lists dated intervals (`DD/MM/YYYY, HH:MM`); `weekly` repeats day-of-week windows (`HH:MM`). Each slot is 1 minute to 24 hours, not in the past, and the last must end at least 5 minutes from now; overlapping slots are merged, up to 100 in all. Send `timezone` with it.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "mode",
+                          "intervals"
+                        ],
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "absolute"
+                            ]
+                          },
+                          "intervals": {
+                            "type": "array",
+                            "maxItems": 500,
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "start",
+                                "end"
+                              ],
+                              "properties": {
+                                "start": {
+                                  "type": "string",
+                                  "example": "18/10/2026, 10:00"
+                                },
+                                "end": {
+                                  "type": "string",
+                                  "example": "18/10/2026, 13:00"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "mode",
+                          "until",
+                          "windows"
+                        ],
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "weekly"
+                            ]
+                          },
+                          "until": {
+                            "type": "string",
+                            "description": "`DD/MM/YYYY, HH:MM`. Windows repeat from `campaign_start_time` (or now) until this time, at most 90 days.",
+                            "example": "31/10/2026, 18:00"
+                          },
+                          "windows": {
+                            "type": "array",
+                            "maxItems": 21,
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "days",
+                                "start",
+                                "end"
+                              ],
+                              "properties": {
+                                "days": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "mon",
+                                      "tue",
+                                      "wed",
+                                      "thu",
+                                      "fri",
+                                      "sat",
+                                      "sun"
+                                    ]
+                                  },
+                                  "example": [
+                                    "mon",
+                                    "wed",
+                                    "fri"
+                                  ]
+                                },
+                                "start": {
+                                  "type": "string",
+                                  "example": "10:00"
+                                },
+                                "end": {
+                                  "type": "string",
+                                  "example": "13:00"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "IANA timezone for `call_slots`. Required when you send `call_slots`.",
+                    "example": "Asia/Kolkata"
+                  },
+                  "call_validity_hours": {
+                    "type": "number",
+                    "description": "(Optional) Hours each call may wait to be dialled, counted from when the call is created. A call not placed by then is cancelled with sub-status `DEADLINE_PASSED`.",
+                    "example": 24
+                  },
+                  "call_deadline": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "(Optional) ISO 8601 time after which no call of the campaign is dialled, read as UTC without an offset. Must be in the future and after the campaign start. With `call_validity_hours` the earliest applies.",
+                    "example": "2026-12-20T18:00:00+05:30"
+                  },
+                  "transliterate_fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "(Optional) `callee_name` and/or names of the workflow's variables to convert into another script before the leads land.",
+                    "example": [
+                      "callee_name",
+                      "company"
+                    ]
+                  },
+                  "transliteration_language": {
+                    "type": "string",
+                    "description": "`hi-IN`, `ta-IN`, `te-IN`, `kn-IN`, `ml-IN`, `od-IN`, `pa-IN`, `ar-AE`, `ms-MY`, `zh-CN`, `my-MM`, `en-IN` or `en-US`. Defaults to the language of the first Agent block's agent. A campaign converts each lead into one language.",
+                    "example": "hi-IN"
+                  },
+                  "email_completion_user_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "(Optional) Workspace members to email when the campaign completes."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The campaign was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bulk_list_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The campaign ID.",
+                      "example": "123e4567-e89b-12d3-a456-426614174000"
+                    },
+                    "leads_received": {
+                      "type": "integer",
+                      "example": 1
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "`processing` while the leads are loaded, or `scheduled` for a future `start_time`.",
+                      "example": "processing"
+                    },
+                    "transliteration": {
+                      "type": "object",
+                      "description": "Present only when you asked for it.",
+                      "properties": {
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "language": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "call_slots": {
+                      "type": "array",
+                      "description": "The stored calling windows, in UTC. Present only when you sent `call_slots`.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "start": {
+                            "type": "string"
+                          },
+                          "end": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request - The workflow is not published, a variable or language can't be transliterated, `call_slots` break the rules or come without `timezone`, or `call_deadline` is not after the start.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Publish the workflow before starting a campaign (no active published version)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid credentials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found - No workflow with this ID in the workspace, or an email recipient is not a workspace member.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Workflow not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity - `call_slots` has the wrong shape or `call_deadline` has already passed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid call_slots"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflow/runs": {
+      "get": {
+        "tags": [
+          "workflow"
+        ],
+        "summary": "List Workflow Runs",
+        "x-mint": {
+          "metadata": {
+            "og:title": "List Workflow Runs | Ringg AI"
+          }
+        },
+        "description": "Lists the workflow runs in the workspace, newest first. A run is one contact's pass through a workflow, so a campaign of 1,000 leads has 1,000 runs. Each row shows the contact, status, outcome, the number of calls placed and the last block reached. Use the filters to follow one workflow, one campaign or one outcome.",
+        "operationId": "listWorkflowRuns",
+        "parameters": [
+          {
+            "name": "workflow_id",
+            "in": "query",
+            "required": false,
+            "description": "Only runs of this workflow. Repeat the parameter for several.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "workflow_version_id",
+            "in": "query",
+            "required": false,
+            "description": "Only runs of this workflow version. Repeatable.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Run status. Repeatable; `all` means no filter.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "completed",
+                  "failed",
+                  "cancelled"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "description": "Outcome label, from [Get outcome labels](/api-reference/workflows/get-outcome-labels). Repeatable.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "trigger_source",
+            "in": "query",
+            "required": false,
+            "description": "`api` for runs started by the trigger endpoint, `campaign` for runs of a workflow campaign. Repeatable.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "api",
+                  "campaign"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "bulk_list_id",
+            "in": "query",
+            "required": false,
+            "description": "Only runs of this campaign. Repeatable.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "description": "Runs started on or after this time (ISO 8601). On its own it means that one day.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "description": "Runs started on or before this time (ISO 8601).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "callee_name",
+            "in": "query",
+            "required": false,
+            "description": "Part of the contact's name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "callee_number",
+            "in": "query",
+            "required": false,
+            "description": "Part of the contact's number.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "required": false,
+            "description": "One exact run ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "call_id",
+            "in": "query",
+            "required": false,
+            "description": "The run that placed this call.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "updated_at",
+                "call_count"
+              ],
+              "default": "created_at"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size, 1 to 100 (default 20).",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Runs to skip (default 0).",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Runs returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "run_id": {
+                            "type": "string",
+                            "example": "8dd70f5f-75e0-4aa6-8269-ed274f0fa7c1"
+                          },
+                          "workflow_id": {
+                            "type": "string"
+                          },
+                          "workflow_name": {
+                            "type": "string"
+                          },
+                          "version_slug": {
+                            "type": "string",
+                            "description": "The published version the run started on.",
+                            "example": "v3"
+                          },
+                          "workflow_version_id": {
+                            "type": "string"
+                          },
+                          "trigger_source": {
+                            "type": "string",
+                            "enum": [
+                              "api",
+                              "campaign"
+                            ],
+                            "description": "`api`: started by `POST /workflow/{workflow_id}/trigger`. `campaign`: one lead of a workflow campaign."
+                          },
+                          "campaign_name": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "completed",
+                              "failed",
+                              "cancelled"
+                            ]
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The label of the Outcome block the run ended on.",
+                            "example": "Converted"
+                          },
+                          "outcome_note": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "last_error": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Why the run failed, in plain words, when `status` is `failed`."
+                          },
+                          "callee_id": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "callee_name": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "callee_number": {
+                            "type": "string",
+                            "nullable": true,
+                            "example": "+919876543210"
+                          },
+                          "call_count": {
+                            "type": "integer",
+                            "description": "Calls the run has placed.",
+                            "example": 1
+                          },
+                          "last_called_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "last_node": {
+                            "type": "object",
+                            "nullable": true,
+                            "description": "The block behind the run's latest event.",
+                            "properties": {
+                              "node_id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string",
+                                "example": "Follow-up call"
+                              },
+                              "type": {
+                                "type": "string",
+                                "example": "call"
+                              }
+                            }
+                          },
+                          "started_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "paused_reason": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "has_more": {
+                      "type": "boolean"
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid credentials"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflow/runs/{run_id}/timeline": {
+      "get": {
+        "tags": [
+          "workflow"
+        ],
+        "summary": "Get Workflow Run",
+        "x-mint": {
+          "metadata": {
+            "og:title": "Get Workflow Run | Ringg AI"
+          }
+        },
+        "description": "Returns one run: its summary, its state, the blocks it went through in order (with each call's retry attempts), the block it will run next, and a short summary of calls made, outcome and the last action.",
+        "operationId": "getWorkflowRun",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "description": "The run's ID, from [Trigger a workflow run](/api-reference/workflows/trigger-workflow-run) or [List workflow runs](/api-reference/workflows/list-workflow-runs).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Run returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "run": {
+                      "type": "object",
+                      "properties": {
+                        "run_id": {
+                          "type": "string",
+                          "example": "8dd70f5f-75e0-4aa6-8269-ed274f0fa7c1"
+                        },
+                        "workflow_id": {
+                          "type": "string"
+                        },
+                        "workflow_name": {
+                          "type": "string"
+                        },
+                        "version_slug": {
+                          "type": "string",
+                          "description": "The published version the run started on.",
+                          "example": "v3"
+                        },
+                        "workflow_version_id": {
+                          "type": "string"
+                        },
+                        "trigger_source": {
+                          "type": "string",
+                          "enum": [
+                            "api",
+                            "campaign"
+                          ],
+                          "description": "`api`: started by `POST /workflow/{workflow_id}/trigger`. `campaign`: one lead of a workflow campaign."
+                        },
+                        "campaign_name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "completed",
+                            "failed",
+                            "cancelled"
+                          ]
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "The label of the Outcome block the run ended on.",
+                          "example": "Converted"
+                        },
+                        "outcome_note": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "last_error": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Why the run failed, in plain words, when `status` is `failed`."
+                        },
+                        "callee_id": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "callee_name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "callee_number": {
+                          "type": "string",
+                          "nullable": true,
+                          "example": "+919876543210"
+                        },
+                        "call_count": {
+                          "type": "integer",
+                          "description": "Calls the run has placed.",
+                          "example": 1
+                        },
+                        "last_called_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "last_node": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "The block behind the run's latest event.",
+                          "properties": {
+                            "node_id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string",
+                              "example": "Follow-up call"
+                            },
+                            "type": {
+                              "type": "string",
+                              "example": "call"
+                            }
+                          }
+                        },
+                        "started_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "paused_reason": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "started",
+                        "waiting",
+                        "live",
+                        "completed",
+                        "failed",
+                        "cancelled"
+                      ],
+                      "description": "`started`: created, nothing has run yet. `waiting`: paused on a wait or schedule. `live`: a block is running. Otherwise the run's final status."
+                    },
+                    "current_node_id": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "steps": {
+                      "type": "array",
+                      "description": "The blocks the run went through, in order. A block a loop re-enters appears once per pass.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "node_id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "`call`, `message`, `data` (an Action), `logic` (a Conditional), `switch`, `await` or `outcome`.",
+                            "example": "call"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Follow-up call"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "running",
+                              "done",
+                              "failed"
+                            ]
+                          },
+                          "started_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "completed_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "branch": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "For a Conditional or Switch, the path taken, for example `Match` or `No match`."
+                          },
+                          "error": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "When `status` is `failed`, what went wrong, in plain words.",
+                            "example": "The caller number is archived or no longer valid. Pick another number in this step."
+                          },
+                          "error_detail": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "When `status` is `failed`, the raw error text, for support."
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "For an Outcome block, its label."
+                          },
+                          "method": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "For an Action, the HTTP method."
+                          },
+                          "response": {
+                            "nullable": true,
+                            "description": "For an Action, the response it received."
+                          },
+                          "chat_id": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "For a message step, the chat it started."
+                          },
+                          "call": {
+                            "type": "object",
+                            "nullable": true,
+                            "description": "For a call step, the call it placed.",
+                            "properties": {
+                              "call_id": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "sub_status": {
+                                "type": "string"
+                              },
+                              "duration": {
+                                "type": "number",
+                                "nullable": true,
+                                "description": "Seconds."
+                              },
+                              "attempts": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "attempt_number": {
+                                      "type": "integer"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    },
+                                    "status": {
+                                      "type": "string"
+                                    },
+                                    "called_on_time": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "scheduled_at": {
+                                      "type": "string",
+                                      "nullable": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "upcoming_node": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "node_id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "calls_made": {
+                          "type": "integer"
+                        },
+                        "last_action": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "The latest Action block: `node_id`, `name`, `method` and `response`."
+                        },
+                        "last_call": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "The latest call: `node_id`, `name`, `call_id`, `status`, `platform_analysis` and `client_analysis`."
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "outcome_note": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "input_variables": {
+                          "type": "object",
+                          "description": "The variable values the run started with."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid credentials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found - No run with this ID in the workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Run not found"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflow/outcome-labels": {
+      "get": {
+        "tags": [
+          "workflow"
+        ],
+        "summary": "Get Outcome Labels",
+        "x-mint": {
+          "metadata": {
+            "og:title": "Get Outcome Labels | Ringg AI"
+          }
+        },
+        "description": "Returns the workspace's outcome labels, such as Converted or Dropped. An Outcome block ends a run with one of them, and you can filter [List workflow runs](/api-reference/workflows/list-workflow-runs) by it.",
+        "operationId": "getWorkflowOutcomeLabels",
+        "responses": {
+          "200": {
+            "description": "Labels returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "outcome_labels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "example": [
+                        "Converted",
+                        "Dropped",
+                        "Callback"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Invalid or missing authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid credentials"
                     }
                   }
                 }
