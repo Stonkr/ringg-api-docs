@@ -166,7 +166,7 @@ The **Chat** page shows **Chat Duration** on every agent except WhatsApp agents.
 </ResponseField>
 
 ```bash cURL
-curl -X POST https://prod-api.ringg.ai/ca/api/v0/public/agent \
+curl -X POST "$RINGG_API_URL/public/agent" \
   -H "X-API-KEY: $RINGG_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

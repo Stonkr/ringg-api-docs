@@ -59,14 +59,14 @@ Set **Campaign type** to **Workflow** to start one run of a published [workflow]
 
 ## With the API
 
-Send requests to `https://prod-api.ringg.ai/ca/api/v0` with the header `X-API-KEY: $RINGG_API_KEY` ([API key](/documentation/manage-account/api-key)). The workflow must be published. Its ID is in the address bar of the workflow editor.
+Send requests to your region's base URL, `$RINGG_API_URL` ([Regions](/get-started/regions)), with the header `X-API-KEY: $RINGG_API_KEY` ([API key](/documentation/manage-account/api-key)). The workflow must be published. Its ID is in the address bar of the workflow editor.
 
 ### Start a workflow campaign
 
 `POST /workflow/{workflow_id}/campaign` takes the leads as JSON and starts one run per lead.
 
 ```bash
-curl --request POST "https://prod-api.ringg.ai/ca/api/v0/workflow/$WORKFLOW_ID/campaign" \
+curl --request POST "$RINGG_API_URL/workflow/$WORKFLOW_ID/campaign" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --header "Content-Type: application/json" \
   --data '{
@@ -139,7 +139,7 @@ The response returns before the leads are processed. `call_slots` (as stored, in
 `POST /workflow/{workflow_id}/trigger` starts one run, with the same calling window and transliteration fields.
 
 ```bash
-curl --request POST "https://prod-api.ringg.ai/ca/api/v0/workflow/$WORKFLOW_ID/trigger" \
+curl --request POST "$RINGG_API_URL/workflow/$WORKFLOW_ID/trigger" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --header "Content-Type: application/json" \
   --data '{

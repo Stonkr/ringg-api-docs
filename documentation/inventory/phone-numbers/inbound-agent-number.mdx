@@ -121,7 +121,7 @@ When no pool is sent, default outbound numbers set on the agent version take pre
 
 <CodeGroup>
 ```bash cURL
-curl -X POST "https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual" \
+curl -X POST "$RINGG_API_URL/calling/outbound/individual" \
   -H "X-API-KEY: $RINGG_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -133,7 +133,7 @@ curl -X POST "https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual" \
 ```
 
 ```javascript JavaScript
-const res = await fetch("https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual", {
+const res = await fetch(`${process.env.RINGG_API_URL}/calling/outbound/individual`, {
   method: "POST",
   headers: { "X-API-KEY": process.env.RINGG_API_KEY, "Content-Type": "application/json" },
   body: JSON.stringify({
@@ -152,7 +152,7 @@ import os
 import requests
 
 res = requests.post(
-    "https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual",
+    f"{os.environ['RINGG_API_URL']}/calling/outbound/individual",
     headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
     json={
         "name": "Priya Sharma",

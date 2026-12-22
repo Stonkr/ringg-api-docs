@@ -25,7 +25,7 @@ The same numbers in other campaigns are still called; to stop a number everywher
 
 <RequestExample>
 ```bash cURL
-curl --request PATCH "https://prod-api.ringg.ai/ca/api/v0/campaign/terminate" \
+curl --request PATCH "$RINGG_API_URL/campaign/terminate" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --header "Content-Type: application/json" \
   --data '{

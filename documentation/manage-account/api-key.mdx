@@ -56,16 +56,16 @@ New keys start with `rg_live_`. A key generated earlier can start with `ringg_li
 
 ## Use the key
 
-Send the key in the `X-API-KEY` header to `https://prod-api.ringg.ai/ca/api/v0`. [Get Workspace Info](/api-reference/account/get-workspace-info) (`GET /workspace`) is a quick check that it works:
+Send the key in the `X-API-KEY` header to your region's base URL, `$RINGG_API_URL` ([Regions](/get-started/regions)). A key works only in the region whose dashboard generated it. [Get Workspace Info](/api-reference/account/get-workspace-info) (`GET /workspace`) is a quick check that it works:
 
 <CodeGroup>
 ```bash cURL
-curl "https://prod-api.ringg.ai/ca/api/v0/workspace" \
+curl "$RINGG_API_URL/workspace" \
   -H "X-API-KEY: $RINGG_API_KEY"
 ```
 
 ```javascript JavaScript
-const response = await fetch("https://prod-api.ringg.ai/ca/api/v0/workspace", {
+const response = await fetch(`${process.env.RINGG_API_URL}/workspace`, {
   headers: { "X-API-KEY": process.env.RINGG_API_KEY },
 });
 console.log(response.status, await response.json());
@@ -76,7 +76,7 @@ import os
 import requests
 
 response = requests.get(
-    "https://prod-api.ringg.ai/ca/api/v0/workspace",
+    f"{os.environ['RINGG_API_URL']}/workspace",
     headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
 )
 print(response.status_code, response.json())

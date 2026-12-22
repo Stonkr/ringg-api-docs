@@ -13,7 +13,7 @@ Keep the key on your server. Anyone who has it can place calls and spend your ba
 
 ## Get your API key
 
-The workspace owner generates the key in the dashboard under **Settings → API Key** ([open it](https://www.ringg.ai/dashboard/settings/api-key)). New keys start with `rg_live_`; keys generated earlier may start with `ringg_live_` or be a plain UUID, and keep working. The full key is shown once, when it is generated; afterwards the page shows only a masked form. **Regenerate API Key** revokes the old key immediately, so update every service that uses it.
+The workspace owner generates the key in the dashboard under **Settings → API Key** ([open it](https://www.ringg.ai/dashboard/settings/api-key); on the UAE and Saudi Arabia dashboards, see [Regions](/get-started/regions)). New keys start with `rg_live_`; keys generated earlier may start with `ringg_live_` or be a plain UUID, and keep working. The full key is shown once, when it is generated; afterwards the page shows only a masked form. **Regenerate API Key** revokes the old key immediately, so update every service that uses it.
 
 <Frame caption="The masked key on Settings → API Key.">
   <img src="/media/account-api-key/key-masked.webp" alt="API Key page showing Generated key as a prefix, dots and the last four characters, Created on 1 October 2026, and a Regenerate API Key button" />
@@ -23,16 +23,16 @@ The workspace owner generates the key in the dashboard under **Settings → API 
 
 ## Send the key
 
-All endpoints share the base URL `https://prod-api.ringg.ai/ca/api/v0`. `GET /workspace` is the simplest request to check a key with.
+Send requests to your region's base URL: `https://prod-api.ringg.ai/ca/api/v0` for India and global, or the UAE or Saudi Arabia host listed in [Regions](/get-started/regions). A key works only in the region it was generated in. The examples read the base URL from `RINGG_API_URL` and the key from `RINGG_API_KEY`. `GET /workspace` is the simplest request to check a key with.
 
 <CodeGroup>
 ```bash cURL
-curl --request GET "https://prod-api.ringg.ai/ca/api/v0/workspace" \
+curl --request GET "$RINGG_API_URL/workspace" \
   --header "X-API-KEY: $RINGG_API_KEY"
 ```
 
 ```javascript JavaScript
-const response = await fetch("https://prod-api.ringg.ai/ca/api/v0/workspace", {
+const response = await fetch(`${process.env.RINGG_API_URL}/workspace`, {
   headers: { "X-API-KEY": process.env.RINGG_API_KEY }
 });
 

@@ -19,7 +19,7 @@ New content is processed in the background, as on creation.
 Pass IDs from [Get knowledge base](/api-reference/inventory/knowledge-bases/get-knowledge-base-by-id). Removal is permanent.
 
 ```bash
-curl --request PATCH "https://prod-api.ringg.ai/ca/api/v0/external/kb" \
+curl --request PATCH "$RINGG_API_URL/external/kb" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --form 'kb_id="550e8400-e29b-41d4-a716-446655440000"' \
   --form 'files_to_remove="[\"7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d\"]"' \

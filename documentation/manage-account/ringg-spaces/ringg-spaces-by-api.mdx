@@ -26,7 +26,7 @@ To give a Ringg Space 20 concurrent calls (`PATCH /workspace/sub/{sub_workspace_
 
 <CodeGroup>
 ```bash cURL
-curl -X PATCH "https://prod-api.ringg.ai/ca/api/v0/workspace/sub/$SUB_WORKSPACE_ID/concurrency" \
+curl -X PATCH "$RINGG_API_URL/workspace/sub/$SUB_WORKSPACE_ID/concurrency" \
   -H "X-API-KEY: $RINGG_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"concurrency": 20}'
@@ -34,7 +34,7 @@ curl -X PATCH "https://prod-api.ringg.ai/ca/api/v0/workspace/sub/$SUB_WORKSPACE_
 
 ```javascript JavaScript
 const response = await fetch(
-  `https://prod-api.ringg.ai/ca/api/v0/workspace/sub/${process.env.SUB_WORKSPACE_ID}/concurrency`,
+  `${process.env.RINGG_API_URL}/workspace/sub/${process.env.SUB_WORKSPACE_ID}/concurrency`,
   {
     method: "PATCH",
     headers: {
@@ -52,7 +52,7 @@ import os
 import requests
 
 response = requests.patch(
-    f"https://prod-api.ringg.ai/ca/api/v0/workspace/sub/{os.environ['SUB_WORKSPACE_ID']}/concurrency",
+    f"{os.environ['RINGG_API_URL']}/workspace/sub/{os.environ['SUB_WORKSPACE_ID']}/concurrency",
     headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
     json={"concurrency": 20},
 )

@@ -8,9 +8,13 @@ The Ringg AI API lets your backend do what the dashboard does for day-to-day cal
 
 ## Base URL and version
 
-```text
-https://prod-api.ringg.ai/ca/api/v0
-```
+| Region | Base URL |
+|---|---|
+| India and global | `https://prod-api.ringg.ai/ca/api/v0` |
+| UAE | `https://uae-prod-api.ringg.ai/ca/api/v0` |
+| Saudi Arabia | `https://ksa-prod-api.ringg.ai/ca/api/v0` |
+
+Use the host of the dashboard your workspace lives on; keys and IDs don't work across regions ([Regions](/get-started/regions)).
 
 The version (`v0`) is part of the base URL. Some endpoints have a newer variant with its own path, for example `POST /calling/v2/outbound/individual` next to `POST /calling/outbound/individual`.
 

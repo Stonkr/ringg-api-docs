@@ -84,7 +84,7 @@ During the conversation, the agent searches an attached knowledge base when it d
 Call [Edit Assistant](/api-reference/agents/edit-assistant) (`PATCH /agent/v1`) with `operation` set to `attach_kb` or `remove_kb` and the `kb_id`, once per knowledge base. Send your [API key](/documentation/manage-account/api-key) in `X-API-KEY`.
 
 ```bash cURL
-curl --request PATCH "https://prod-api.ringg.ai/ca/api/v0/agent/v1" \
+curl --request PATCH "$RINGG_API_URL/agent/v1" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --header "Content-Type: application/json" \
   --data '{

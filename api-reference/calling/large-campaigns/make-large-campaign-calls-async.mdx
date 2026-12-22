@@ -22,7 +22,7 @@ Call it once the [upload status](/api-reference/calling/large-campaigns/get-larg
 - `call_validity_hours` and `call_deadline` (both optional): a deadline for every call of the campaign. `call_validity_hours` counts from the campaign start; `call_deadline` is an ISO 8601 time, read as UTC without an offset. A call not placed by its deadline is cancelled with sub-status `DEADLINE_PASSED`; when both are sent, the earlier one applies. A `call_deadline` that has already passed returns `422`, and one that is not after the campaign start returns `400`.
 
 ```bash
-curl --request POST "https://prod-api.ringg.ai/ca/api/v0/campaign/make-call-async" \
+curl --request POST "$RINGG_API_URL/campaign/make-call-async" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --header "Content-Type: application/json" \
   --data '{

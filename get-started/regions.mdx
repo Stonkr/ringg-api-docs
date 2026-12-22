@@ -1,0 +1,65 @@
+---
+title: "Regions"
+sidebarTitle: "Regions"
+description: "Ringg AI runs separate deployments for India and global, the UAE and Saudi Arabia. Find each region's dashboard, API base URL and API key, and what is India only."
+icon: "globe"
+"og:title": "Ringg AI regions: API base URLs for India, UAE and Saudi Arabia"
+---
+
+Ringg AI runs three separate deployments. Each has its own dashboard, API host and data. Endpoints, request bodies and responses are the same in every region: only the base URL and the API key change.
+
+| Region and dashboard | API base URL |
+|---|---|
+| India and global, [www.ringg.ai](https://www.ringg.ai/dashboard) | `https://prod-api.ringg.ai/ca/api/v0` |
+| UAE, [uae.ringg.ai](https://uae.ringg.ai/dashboard) | `https://uae-prod-api.ringg.ai/ca/api/v0` |
+| Saudi Arabia, [ksa.ringg.ai](https://ksa.ringg.ai/dashboard) | `https://ksa-prod-api.ringg.ai/ca/api/v0` |
+
+Your region is the dashboard you sign in to.
+
+## Keys and IDs stay in their region
+
+Each region keeps its own workspaces, so an API key works only on its own region's host. A UAE key sent to `prod-api.ringg.ai` is rejected with `401`, and so is an India key sent to a Gulf host. Agent, number, campaign and call IDs belong to their region in the same way.
+
+Generate the key in your region's dashboard under **Settings → API Key**: [India and global](https://www.ringg.ai/dashboard/settings/api-key), [UAE](https://uae.ringg.ai/dashboard/settings/api-key), [Saudi Arabia](https://ksa.ringg.ai/dashboard/settings/api-key). [API key](/documentation/manage-account/api-key) covers storing and rotating it.
+
+## Set the base URL
+
+The code samples in these docs read the base URL from `RINGG_API_URL` and the key from `RINGG_API_KEY`:
+
+<CodeGroup>
+```bash India and global
+export RINGG_API_URL="https://prod-api.ringg.ai/ca/api/v0"
+export RINGG_API_KEY="your-api-key"
+```
+
+```bash UAE
+export RINGG_API_URL="https://uae-prod-api.ringg.ai/ca/api/v0"
+export RINGG_API_KEY="your-api-key"
+```
+
+```bash Saudi Arabia
+export RINGG_API_URL="https://ksa-prod-api.ringg.ai/ca/api/v0"
+export RINGG_API_KEY="your-api-key"
+```
+</CodeGroup>
+
+Check both with [Get Workspace Info](/api-reference/account/get-workspace-info):
+
+```bash
+curl "$RINGG_API_URL/workspace" --header "X-API-KEY: $RINGG_API_KEY"
+```
+
+In the API reference, pick your region from the base URL menu on any endpoint. The playground then sends requests to that host.
+
+## India and global only
+
+These APIs are served only from `prod-api.ringg.ai` for now:
+
+- WhatsApp by API: [Start a conversation](/documentation/deploy/whatsapp/start-a-conversation) and the [WhatsApp relay](/documentation/deploy/whatsapp/relay-integration-guide).
+- [Parrot speech-to-text](/documentation/ringg-labs/parrot-stt/python-sdk).
+
+SIP trunks are not set up from the UAE or Saudi Arabia dashboards; contact Ringg instead ([SIP trunking](/documentation/inventory/phone-numbers/your-own-telephony/sip-trunking)).
+
+## Allowlisting Ringg's IP addresses
+
+If your servers accept requests only from known addresses, for example for [webhooks](/documentation/build-agents/customize-agent-behaviour/webhooks/setup-and-errors) or tools your agent calls during a call, ask Ringg at [admin@ringg.ai](mailto:admin@ringg.ai) for your region's list.

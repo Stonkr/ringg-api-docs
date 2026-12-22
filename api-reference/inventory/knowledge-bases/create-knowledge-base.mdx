@@ -18,7 +18,7 @@ Files are read by extension: PDF, DOCX, TXT, CSV (one entry per row) and JSON. A
 Knowledge bases created with the API are not listed on the dashboard's **Knowledge Base** page. They do appear in the agent editor's knowledge base picker and in [Get all knowledge bases](/api-reference/inventory/knowledge-bases/get-all-knowledge-bases), which also lists the ones made in the dashboard.
 
 ```bash
-curl --request POST "https://prod-api.ringg.ai/ca/api/v0/external/kb" \
+curl --request POST "$RINGG_API_URL/external/kb" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --form 'kb_name="Acme Lending FAQ"' \
   --form 'urls="[\"https://example.com/faq\"]"' \

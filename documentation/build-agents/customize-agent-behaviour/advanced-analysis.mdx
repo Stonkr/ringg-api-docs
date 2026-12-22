@@ -166,7 +166,7 @@ Advanced Analysis variables are set up in the dashboard only; the public API has
 
 <CodeGroup>
 ```bash cURL
-curl "https://prod-api.ringg.ai/ca/api/v0/calling/call-details?id=550e8400-e29b-41d4-a716-446655440000&send_analysis=true" \
+curl "$RINGG_API_URL/calling/call-details?id=550e8400-e29b-41d4-a716-446655440000&send_analysis=true" \
   -H "X-API-KEY: $RINGG_API_KEY"
 ```
 
@@ -176,7 +176,7 @@ const params = new URLSearchParams({
   send_analysis: "true",
 });
 const response = await fetch(
-  `https://prod-api.ringg.ai/ca/api/v0/calling/call-details?${params}`,
+  `${process.env.RINGG_API_URL}/calling/call-details?${params}`,
   { headers: { "X-API-KEY": process.env.RINGG_API_KEY } },
 );
 console.log(await response.json());
@@ -187,7 +187,7 @@ import os
 import requests
 
 response = requests.get(
-    "https://prod-api.ringg.ai/ca/api/v0/calling/call-details",
+    f"{os.environ['RINGG_API_URL']}/calling/call-details",
     headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
     params={"id": "550e8400-e29b-41d4-a716-446655440000", "send_analysis": "true"},
 )

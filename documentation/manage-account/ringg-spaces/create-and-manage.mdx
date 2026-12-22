@@ -36,14 +36,14 @@ Call [Create Ringg Space](/api-reference/account/ringg-spaces/create-sub-workspa
 
 <CodeGroup>
 ```bash cURL
-curl -X POST "https://prod-api.ringg.ai/ca/api/v0/workspace/sub" \
+curl -X POST "$RINGG_API_URL/workspace/sub" \
   -H "X-API-KEY: $RINGG_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"name": "Collections"}'
 ```
 
 ```javascript JavaScript
-const response = await fetch("https://prod-api.ringg.ai/ca/api/v0/workspace/sub", {
+const response = await fetch(`${process.env.RINGG_API_URL}/workspace/sub`, {
   method: "POST",
   headers: {
     "X-API-KEY": process.env.RINGG_API_KEY,
@@ -59,7 +59,7 @@ import os
 import requests
 
 response = requests.post(
-    "https://prod-api.ringg.ai/ca/api/v0/workspace/sub",
+    f"{os.environ['RINGG_API_URL']}/workspace/sub",
     headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
     json={"name": "Collections"},
 )

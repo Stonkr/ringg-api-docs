@@ -21,7 +21,7 @@ The CSV follows the same rules as for [Upload campaign contact list](/api-refere
 - `transliterate_fields` is a JSON array of the agent's own variable names, not CSV headers, whose values are transliterated into the agent's language. Each must be mapped in `variables_map`, and `mobile_number` is not allowed. `transliterate_callee_name=true` is the same as adding `callee_name`.
 
 ```bash
-curl --request POST "https://prod-api.ringg.ai/ca/api/v0/campaign/upload-csv" \
+curl --request POST "$RINGG_API_URL/campaign/upload-csv" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --form 'agent_id="your-agent-id"' \
   --form 'campaign_name="EMI reminders - October"' \

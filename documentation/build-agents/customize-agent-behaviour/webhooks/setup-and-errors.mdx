@@ -61,7 +61,7 @@ Open the agent's **Event Subscription** tab, add the callback URL, the events an
 Send [Edit Assistant](/api-reference/agents/edit-assistant) (`PATCH /agent/v1`) with `operation: "edit_event_subscriptions"` and the agent's complete subscription list in `event_subscriptions`.
 
 ```bash Subscribe to all_processing_completed
-curl --request PATCH "https://prod-api.ringg.ai/ca/api/v0/agent/v1" \
+curl --request PATCH "$RINGG_API_URL/agent/v1" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --header "Content-Type: application/json" \
   --data '{
@@ -180,7 +180,7 @@ Keep the handler fast: store the event, return `2xx`, and do the work afterwards
 To send `call_completed` to two URLs, list both in one request:
 
 ```bash Two URLs for call_completed
-curl --request PATCH "https://prod-api.ringg.ai/ca/api/v0/agent/v1" \
+curl --request PATCH "$RINGG_API_URL/agent/v1" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --header "Content-Type: application/json" \
   --data '{
@@ -223,7 +223,7 @@ app.post("/webhooks/unified", async (req, res) => {
 A subscription request with a wrong or deleted `agent_id` fails with `404`. List your agents with [Get Assistants](/api-reference/agents/get-assistants) and copy the right `id`:
 
 ```bash List agents
-curl "https://prod-api.ringg.ai/ca/api/v0/agent/all" \
+curl "$RINGG_API_URL/agent/all" \
   --header "X-API-KEY: $RINGG_API_KEY"
 ```
 

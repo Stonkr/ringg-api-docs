@@ -26,13 +26,14 @@ You also need a phone you can answer.
 
 No number of your own, or no code? Open an agent in the dashboard, click **Test assistant** and call your phone from a Ringg test number instead: [Test an agent](/documentation/build-agents/test-and-improve/test-an-agent).
 
-All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in the `X-API-KEY` header. The examples read it from the `RINGG_API_KEY` environment variable; JavaScript uses `fetch` (Node.js 18 or later), Python uses `requests`.
+All requests go to your region's base URL ([Regions](/get-started/regions)) and send your key in the `X-API-KEY` header. The examples read the base URL from the `RINGG_API_URL` environment variable and the key from `RINGG_API_KEY`; JavaScript uses `fetch` (Node.js 18 or later), Python uses `requests`.
 
 <Steps>
   <Step title="Get an API key and check it">
     In the dashboard, go to **Settings → API key** and click **Generate API Key**. Copy the key from the dialog: it is shown only once. If the workspace already has a key, ask whoever holds it; **Regenerate API Key** revokes the old key at once. See [API key](/documentation/manage-account/api-key).
 
     ```bash
+    export RINGG_API_URL="https://prod-api.ringg.ai/ca/api/v0"  # UAE and Saudi Arabia: see Regions
     export RINGG_API_KEY="your-api-key"
     ```
 
@@ -40,12 +41,12 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
 
     <CodeGroup>
     ```bash cURL
-    curl "https://prod-api.ringg.ai/ca/api/v0/workspace" \
+    curl "$RINGG_API_URL/workspace" \
       -H "X-API-KEY: $RINGG_API_KEY"
     ```
 
     ```javascript JavaScript
-    const res = await fetch("https://prod-api.ringg.ai/ca/api/v0/workspace", {
+    const res = await fetch(`${process.env.RINGG_API_URL}/workspace`, {
       headers: { "X-API-KEY": process.env.RINGG_API_KEY },
     });
     console.log(res.status, await res.json());
@@ -56,7 +57,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
     import requests
 
     res = requests.get(
-        "https://prod-api.ringg.ai/ca/api/v0/workspace",
+        f"{os.environ['RINGG_API_URL']}/workspace",
         headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
     )
     print(res.status_code, res.json())
@@ -90,7 +91,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
     **With the API:** list your agents with [Get Assistants](/api-reference/agents/get-assistants) and pick one whose `agent_type` is `outbound` or `outbound_inbound`:
 
     ```bash
-    curl "https://prod-api.ringg.ai/ca/api/v0/agent/all" \
+    curl "$RINGG_API_URL/agent/all" \
       -H "X-API-KEY: $RINGG_API_KEY"
     ```
 
@@ -98,7 +99,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
 
     <CodeGroup>
     ```bash cURL
-    curl -X POST "https://prod-api.ringg.ai/ca/api/v0/public/agent" \
+    curl -X POST "$RINGG_API_URL/public/agent" \
       -H "X-API-KEY: $RINGG_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{
@@ -114,7 +115,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
     ```
 
     ```javascript JavaScript
-    const res = await fetch("https://prod-api.ringg.ai/ca/api/v0/public/agent", {
+    const res = await fetch(`${process.env.RINGG_API_URL}/public/agent`, {
       method: "POST",
       headers: {
         "X-API-KEY": process.env.RINGG_API_KEY,
@@ -140,7 +141,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
     import requests
 
     res = requests.post(
-        "https://prod-api.ringg.ai/ca/api/v0/public/agent",
+        f"{os.environ['RINGG_API_URL']}/public/agent",
         headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
         json={
             "agent_name": "Quickstart agent",
@@ -180,12 +181,12 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
 
     <CodeGroup>
     ```bash cURL
-    curl "https://prod-api.ringg.ai/ca/api/v0/workspace/numbers" \
+    curl "$RINGG_API_URL/workspace/numbers" \
       -H "X-API-KEY: $RINGG_API_KEY"
     ```
 
     ```javascript JavaScript
-    const res = await fetch("https://prod-api.ringg.ai/ca/api/v0/workspace/numbers", {
+    const res = await fetch(`${process.env.RINGG_API_URL}/workspace/numbers`, {
       headers: { "X-API-KEY": process.env.RINGG_API_KEY },
     });
     const { workspace_numbers } = await res.json();
@@ -197,7 +198,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
     import requests
 
     res = requests.get(
-        "https://prod-api.ringg.ai/ca/api/v0/workspace/numbers",
+        f"{os.environ['RINGG_API_URL']}/workspace/numbers",
         headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
     )
     print([n for n in res.json()["workspace_numbers"] if not n["is_test_number"]])
@@ -231,7 +232,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
 
     <CodeGroup>
     ```bash cURL
-    curl -X POST "https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual" \
+    curl -X POST "$RINGG_API_URL/calling/outbound/individual" \
       -H "X-API-KEY: $RINGG_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{
@@ -246,7 +247,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
     ```
 
     ```javascript JavaScript
-    const res = await fetch("https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual", {
+    const res = await fetch(`${process.env.RINGG_API_URL}/calling/outbound/individual`, {
       method: "POST",
       headers: {
         "X-API-KEY": process.env.RINGG_API_KEY,
@@ -269,7 +270,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
     import requests
 
     res = requests.post(
-        "https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual",
+        f"{os.environ['RINGG_API_URL']}/calling/outbound/individual",
         headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
         json={
             "name": "Priya Sharma",
@@ -319,14 +320,14 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
 
     <CodeGroup>
     ```bash cURL
-    curl "https://prod-api.ringg.ai/ca/api/v0/calling/call-details?id=00000000-0000-4000-8000-00000000010b&send_analysis=true" \
+    curl "$RINGG_API_URL/calling/call-details?id=00000000-0000-4000-8000-00000000010b&send_analysis=true" \
       -H "X-API-KEY: $RINGG_API_KEY"
     ```
 
     ```javascript JavaScript
     const callId = "00000000-0000-4000-8000-00000000010b";
     const res = await fetch(
-      `https://prod-api.ringg.ai/ca/api/v0/calling/call-details?id=${callId}&send_analysis=true`,
+      `${process.env.RINGG_API_URL}/calling/call-details?id=${callId}&send_analysis=true`,
       { headers: { "X-API-KEY": process.env.RINGG_API_KEY } },
     );
     const { data } = await res.json();
@@ -339,7 +340,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
     import requests
 
     res = requests.get(
-        "https://prod-api.ringg.ai/ca/api/v0/calling/call-details",
+        f"{os.environ['RINGG_API_URL']}/calling/call-details",
         headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
         params={"id": "00000000-0000-4000-8000-00000000010b", "send_analysis": "true"},
     )
@@ -397,7 +398,7 @@ All requests go to `https://prod-api.ringg.ai/ca/api/v0` and send your key in th
 The same five requests make a good first script. Paste this into Claude, Cursor or ChatGPT with your details filled in:
 
 <Prompt description="Write a script that places a Ringg AI call and prints the transcript." actions={["copy", "cursor"]}>
-Read https://docs.ringg.ai/api-reference/quickstart.md. Write a script in [LANGUAGE] that uses the Ringg AI API (base URL https://prod-api.ringg.ai/ca/api/v0, header X-API-KEY read from the RINGG_API_KEY environment variable) to: 1) GET /agent/all and pick the agent named "[AGENT NAME]"; 2) GET /workspace/numbers and pick the first number whose is_test_number and is_spam are both false; 3) POST /calling/outbound/individual with name "[NAME]", mobile_number "[+COUNTRY NUMBER]", that agent_id and from_number_id, and a custom_args_values object whose callee_name is "[FIRST NAME]"; 4) poll GET /calling/call-details with id set to the returned call_id and send_analysis=true every 10 seconds until call_status is completed, failed, error or cancelled; 5) print call_status, call_sub_status, each turn of transcription_url (a JSON-encoded string, so parse it first), and platform_analysis.summary. Exit with a non-zero code on any non-200 response and print the response body.
+Read https://docs.ringg.ai/api-reference/quickstart.md. Write a script in [LANGUAGE] that uses the Ringg AI API (base URL read from the RINGG_API_URL environment variable, for example https://prod-api.ringg.ai/ca/api/v0; header X-API-KEY read from the RINGG_API_KEY environment variable) to: 1) GET /agent/all and pick the agent named "[AGENT NAME]"; 2) GET /workspace/numbers and pick the first number whose is_test_number and is_spam are both false; 3) POST /calling/outbound/individual with name "[NAME]", mobile_number "[+COUNTRY NUMBER]", that agent_id and from_number_id, and a custom_args_values object whose callee_name is "[FIRST NAME]"; 4) poll GET /calling/call-details with id set to the returned call_id and send_analysis=true every 10 seconds until call_status is completed, failed, error or cancelled; 5) print call_status, call_sub_status, each turn of transcription_url (a JSON-encoded string, so parse it first), and platform_analysis.summary. Exit with a non-zero code on any non-200 response and print the response body.
 </Prompt>
 
 ## Get results pushed to you

@@ -334,7 +334,7 @@ Each record stores:
 
 Records are upserted: uploading a `user_id` that already exists overwrites its configuration, so you can re-upload the full list on a schedule. Transliteration runs only when the request carries `agent_id`.
 
-The endpoints below live under `https://prod-api.ringg.ai/ca/api/v0` and take your workspace [API key](/documentation/manage-account/api-key) in the `X-API-KEY` header on its own; a request that also carries an `Authorization` header is rejected. The key identifies the workspace, so no workspace ID is needed.
+The endpoints below live under your region's base URL, `$RINGG_API_URL` ([Regions](/get-started/regions)), and take your workspace [API key](/documentation/manage-account/api-key) in the `X-API-KEY` header on its own; a request that also carries an `Authorization` header is rejected. The key identifies the workspace, so no workspace ID is needed.
 
 ### Upload via CSV
 
@@ -360,7 +360,7 @@ phone,name,acc_no
 ```
 
 ```bash Upload
-curl -X POST https://prod-api.ringg.ai/ca/api/v0/inbound-callees/upload \
+curl -X POST "$RINGG_API_URL/inbound-callees/upload" \
   -H "X-API-KEY: $RINGG_API_KEY" \
   -F "csv_file=@callees.csv" \
   -F 'column_mapping={"user_id":"phone","callee_name":"name","account_id":"acc_no"}' \

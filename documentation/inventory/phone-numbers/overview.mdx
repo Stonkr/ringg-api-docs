@@ -124,12 +124,12 @@ Countries other than India appear only when international calling is enabled for
 
 <CodeGroup>
 ```bash cURL
-curl "https://prod-api.ringg.ai/ca/api/v0/workspace/numbers" \
+curl "$RINGG_API_URL/workspace/numbers" \
   -H "X-API-KEY: $RINGG_API_KEY"
 ```
 
 ```javascript JavaScript
-const res = await fetch("https://prod-api.ringg.ai/ca/api/v0/workspace/numbers", {
+const res = await fetch(`${process.env.RINGG_API_URL}/workspace/numbers`, {
   headers: { "X-API-KEY": process.env.RINGG_API_KEY },
 });
 console.log(await res.json());
@@ -141,7 +141,7 @@ import os
 import requests
 
 res = requests.get(
-    "https://prod-api.ringg.ai/ca/api/v0/workspace/numbers",
+    f"{os.environ['RINGG_API_URL']}/workspace/numbers",
     headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
 )
 print(res.json())

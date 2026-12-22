@@ -120,14 +120,14 @@ Call [Terminate calls by campaign ID](/api-reference/calling/campaigns/stop-camp
 
 <CodeGroup>
 ```bash cURL
-curl --request PATCH "https://prod-api.ringg.ai/ca/api/v0/campaign/terminate" \
+curl --request PATCH "$RINGG_API_URL/campaign/terminate" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --header "Content-Type: application/json" \
   --data '{ "campaign_id": "1b2efee1-a940-4170-a1e4-51f59097ba10" }'
 ```
 
 ```javascript JavaScript
-const res = await fetch("https://prod-api.ringg.ai/ca/api/v0/campaign/terminate", {
+const res = await fetch(`${process.env.RINGG_API_URL}/campaign/terminate`, {
   method: "PATCH",
   headers: { "X-API-KEY": process.env.RINGG_API_KEY, "Content-Type": "application/json" },
   body: JSON.stringify({ campaign_id: "1b2efee1-a940-4170-a1e4-51f59097ba10" }),
@@ -141,7 +141,7 @@ import os
 import requests
 
 res = requests.patch(
-    "https://prod-api.ringg.ai/ca/api/v0/campaign/terminate",
+    f"{os.environ['RINGG_API_URL']}/campaign/terminate",
     headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
     json={"campaign_id": "1b2efee1-a940-4170-a1e4-51f59097ba10"},
 )
@@ -167,13 +167,13 @@ By API, pass the campaign ID as `bulk_list_id` to [Get call history](/api-refere
 
 <CodeGroup>
 ```bash cURL
-curl --request GET "https://prod-api.ringg.ai/ca/api/v0/calling/history?bulk_list_id=1b2efee1-a940-4170-a1e4-51f59097ba10&limit=100&offset=0" \
+curl --request GET "$RINGG_API_URL/calling/history?bulk_list_id=1b2efee1-a940-4170-a1e4-51f59097ba10&limit=100&offset=0" \
   --header "X-API-KEY: $RINGG_API_KEY"
 ```
 
 ```javascript JavaScript
 const res = await fetch(
-  "https://prod-api.ringg.ai/ca/api/v0/calling/history?bulk_list_id=1b2efee1-a940-4170-a1e4-51f59097ba10&limit=100&offset=0",
+  `${process.env.RINGG_API_URL}/calling/history?bulk_list_id=1b2efee1-a940-4170-a1e4-51f59097ba10&limit=100&offset=0`,
   { headers: { "X-API-KEY": process.env.RINGG_API_KEY } },
 );
 console.log(await res.json());
@@ -185,7 +185,7 @@ import os
 import requests
 
 res = requests.get(
-    "https://prod-api.ringg.ai/ca/api/v0/calling/history",
+    f"{os.environ['RINGG_API_URL']}/calling/history",
     headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
     params={"bulk_list_id": "1b2efee1-a940-4170-a1e4-51f59097ba10", "limit": 100, "offset": 0},
 )

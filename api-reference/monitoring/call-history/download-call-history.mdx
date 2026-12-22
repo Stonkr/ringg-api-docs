@@ -19,7 +19,7 @@ By default the link goes to the requester; with an API key, that is the workspac
 
 ```bash
 curl --request POST \
-  --url 'https://prod-api.ringg.ai/ca/api/v0/calling/history/download?start_date=2025-09-25T00:00:00%2B05:30&end_date=2025-09-25T23:59:59%2B05:30&email=ops@example.com&email=qa@example.com' \
+  --url "$RINGG_API_URL/calling/history/download?start_date=2025-09-25T00:00:00%2B05:30&end_date=2025-09-25T23:59:59%2B05:30&email=ops@example.com&email=qa@example.com" \
   --header 'X-API-KEY: <x-api-key>'
 ```
 

@@ -120,7 +120,7 @@ The [calling list reference](/documentation/deploy/campaigns/calling-list) cover
 
 <CodeGroup>
 ```bash cURL
-curl -X POST "https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual" \
+curl -X POST "$RINGG_API_URL/calling/outbound/individual" \
   -H "X-API-KEY: $RINGG_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -137,7 +137,7 @@ curl -X POST "https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual" \
 ```
 
 ```javascript JavaScript
-const response = await fetch("https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual", {
+const response = await fetch(`${process.env.RINGG_API_URL}/calling/outbound/individual`, {
   method: "POST",
   headers: {
     "X-API-KEY": process.env.RINGG_API_KEY,
@@ -163,7 +163,7 @@ import os
 import requests
 
 response = requests.post(
-    "https://prod-api.ringg.ai/ca/api/v0/calling/outbound/individual",
+    f"{os.environ['RINGG_API_URL']}/calling/outbound/individual",
     headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
     json={
         "name": "Priya Sharma",
@@ -202,7 +202,7 @@ Write the prompt so a missing value does not derail the call: "If the due date i
 The list you send replaces the agent's list, so include every variable you want to keep, `callee_name` and `mobile_number` too: an outbound agent rejects a list without them with `403`. The API keeps names exactly as sent, so send them in lowercase snake_case.
 
 ```bash cURL
-curl -X PATCH "https://prod-api.ringg.ai/ca/api/v0/agent/v1" \
+curl -X PATCH "$RINGG_API_URL/agent/v1" \
   -H "X-API-KEY: $RINGG_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

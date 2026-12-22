@@ -91,7 +91,7 @@ Send `POST /public/agent` with your [API key](/documentation/manage-account/api-
 
 <CodeGroup>
 ```bash cURL
-curl -X POST "https://prod-api.ringg.ai/ca/api/v0/public/agent" \
+curl -X POST "$RINGG_API_URL/public/agent" \
   -H "X-API-KEY: $RINGG_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -109,7 +109,7 @@ curl -X POST "https://prod-api.ringg.ai/ca/api/v0/public/agent" \
 ```
 
 ```javascript JavaScript
-const response = await fetch("https://prod-api.ringg.ai/ca/api/v0/public/agent", {
+const response = await fetch(`${process.env.RINGG_API_URL}/public/agent`, {
   method: "POST",
   headers: {
     "X-API-KEY": process.env.RINGG_API_KEY,
@@ -136,7 +136,7 @@ import os
 import requests
 
 response = requests.post(
-    "https://prod-api.ringg.ai/ca/api/v0/public/agent",
+    f"{os.environ['RINGG_API_URL']}/public/agent",
     headers={"X-API-KEY": os.environ["RINGG_API_KEY"]},
     json={
         "agent_name": "Payment reminder",

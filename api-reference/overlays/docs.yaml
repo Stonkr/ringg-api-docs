@@ -7,9 +7,20 @@ info:
   version: 1.0.0
 extends: ../openapi.json
 actions:
+  - target: $.servers[0]
+    update:
+      description: India and global
+  - target: $.servers
+    update:
+      url: https://uae-prod-api.ringg.ai/ca/api/v0
+      description: UAE
+  - target: $.servers
+    update:
+      url: https://ksa-prod-api.ringg.ai/ca/api/v0
+      description: Saudi Arabia
   - target: $.info
     update:
-      description: "The Ringg AI REST API. Base URL https://prod-api.ringg.ai/ca/api/v0; send your workspace API key in the X-API-KEY header from server-side code only. Requests and responses are JSON."
+      description: "The Ringg AI REST API. Base URL https://prod-api.ringg.ai/ca/api/v0 (India and global), https://uae-prod-api.ringg.ai/ca/api/v0 (UAE) or https://ksa-prod-api.ringg.ai/ca/api/v0 (Saudi Arabia); a key works only on its own region's host. Send your workspace API key in the X-API-KEY header from server-side code only. Requests and responses are JSON."
       contact:
         name: Ringg AI support
         email: admin@ringg.ai

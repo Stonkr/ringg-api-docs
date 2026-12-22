@@ -217,7 +217,7 @@ You need an [API key](/documentation/manage-account/api-key) sent as `X-API-KEY`
 
 <CodeGroup>
 ```bash cURL
-curl --request GET "https://prod-api.ringg.ai/ca/api/v0/calling/history?start_date=2026-10-01T00:00:00%2B05:30&end_date=2026-10-06T23:59:59%2B05:30&status=completed&limit=100&offset=0" \
+curl --request GET "$RINGG_API_URL/calling/history?start_date=2026-10-01T00:00:00%2B05:30&end_date=2026-10-06T23:59:59%2B05:30&status=completed&limit=100&offset=0" \
   --header "X-API-KEY: $RINGG_API_KEY"
 ```
 
@@ -231,7 +231,7 @@ const params = new URLSearchParams({
 });
 
 const response = await fetch(
-  `https://prod-api.ringg.ai/ca/api/v0/calling/history?${params}`,
+  `${process.env.RINGG_API_URL}/calling/history?${params}`,
   { headers: { "X-API-KEY": process.env.RINGG_API_KEY } }
 );
 console.log(await response.json());
@@ -242,7 +242,7 @@ import os
 import requests
 
 response = requests.get(
-    "https://prod-api.ringg.ai/ca/api/v0/calling/history",
+    f"{os.environ['RINGG_API_URL']}/calling/history",
     params={
         "start_date": "2026-10-01T00:00:00+05:30",
         "end_date": "2026-10-06T23:59:59+05:30",

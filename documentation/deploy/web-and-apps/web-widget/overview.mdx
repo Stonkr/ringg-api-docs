@@ -165,7 +165,7 @@ Click **Rotate key** above the snippet and confirm **Rotate**. The old key stops
 [Edit Assistant](/api-reference/agents/edit-assistant) sets **Allowed clients** with `operation: "edit_agent_whitelisted_domains"` and the list of origins in `whitelisted_domains`. The list replaces the saved one, so send every origin each time. It must still include `https://www.ringg.ai`, or the request fails with `400` "Ringg.ai domain cannot be removed!" You need an [API key](/documentation/manage-account/api-key) and the [agent ID](/documentation/build-agents/agents/agent-types#find-the-agent-id).
 
 ```bash cURL
-curl -X PATCH "https://prod-api.ringg.ai/ca/api/v0/agent/v1" \
+curl -X PATCH "$RINGG_API_URL/agent/v1" \
   -H "X-API-KEY: $RINGG_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

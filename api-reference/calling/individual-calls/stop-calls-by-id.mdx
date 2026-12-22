@@ -19,7 +19,7 @@ import { RelatedTopics } from "/snippets/related-topics.mdx";
 
 <RequestExample>
 ```bash cURL
-curl --request PATCH "https://prod-api.ringg.ai/ca/api/v0/campaign/terminate" \
+curl --request PATCH "$RINGG_API_URL/campaign/terminate" \
   --header "X-API-KEY: $RINGG_API_KEY" \
   --header "Content-Type: application/json" \
   --data '{ "call_ids": ["00000000-0000-4000-8000-000000000116"] }'

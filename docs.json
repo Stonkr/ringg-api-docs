@@ -25,7 +25,8 @@
         "pages": [
           "get-started/introduction",
           "get-started/how-ringg-works",
-          "get-started/dashboard-tour"
+          "get-started/dashboard-tour",
+          "get-started/regions"
         ]
       },
       {
@@ -2320,7 +2321,11 @@
       ]
     },
     "mdx": {
-      "server": "https://prod-api.ringg.ai/ca/api/v0",
+      "server": [
+        "https://prod-api.ringg.ai/ca/api/v0",
+        "https://uae-prod-api.ringg.ai/ca/api/v0",
+        "https://ksa-prod-api.ringg.ai/ca/api/v0"
+      ],
       "auth": {
         "method": "key",
         "name": "X-API-KEY"
@@ -2396,7 +2401,7 @@
     "instructions": [
       "To search or read these docs, connect the Ringg docs MCP server at https://docs.ringg.ai/mcp (no key needed; tools search_ringg_ai and query_docs_filesystem_ringg_ai) instead of browsing pages one by one. Setup for each client: https://docs.ringg.ai/resources/mcp-server/docs-mcp-server/mcp-for-ai-assistants.md",
       "The dashboard labels agents \"Assistants\"; these docs say \"agent\". Both mean the same object, identified by agent_id.",
-      "API base URL: https://prod-api.ringg.ai/ca/api/v0. Send the workspace API key in the X-API-KEY header, from server-side code only.",
+      "API base URL: https://prod-api.ringg.ai/ca/api/v0 (India and global), https://uae-prod-api.ringg.ai/ca/api/v0 (UAE) or https://ksa-prod-api.ringg.ai/ca/api/v0 (Saudi Arabia); a key works only on its own region's host. Send the workspace API key in the X-API-KEY header, from server-side code only.",
       "Placing a call dials a real phone number and spends credits. Confirm the number with the user before calling.",
       "To act on a Ringg workspace (place calls, edit agents, read transcripts), use the separate Ringg workspace MCP server at https://mcp.ringg.ai/mcp: https://docs.ringg.ai/resources/mcp-server/workspace-mcp-server/overview.md"
     ]
