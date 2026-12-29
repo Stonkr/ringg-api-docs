@@ -83,7 +83,7 @@ One agent's full configuration: every prompt section, language, voice, the custo
 
 ### `create_agent`
 
-Creates a ready-to-call voice agent from a plain-language brief. Ringg picks a voice for the language and adds default tools. Not yet in ChatGPT: the `outbound_inbound` type and Arabic (`ar-AE`, `ar-SA`).
+Creates a ready-to-call voice agent from a plain-language brief. Ringg picks a voice for the language and adds default tools.
 
 | Input | Required | Notes |
 | --- | --- | --- |
@@ -99,15 +99,13 @@ Creates a ready-to-call voice agent from a plain-language brief. Ringg picks a v
 
 ### `update_agent`
 
-Changes an agent's name, language, voice, intro line or variables. Only the fields you pass change, and calls already in progress are unaffected. Two shortcuts edit one prompt section each: `call_purpose` replaces the **Task** section and `additional_info` replaces **FAQ Guidelines**. `custom_variables` replaces the whole list. `answers_inbound_calls: true` lets an outbound agent answer calls too; `false` turns that off and discards the answering side's own prompt and settings. Not yet in ChatGPT: `answers_inbound_calls`. Returns the updated configuration.
+Changes an agent's name, language, voice, intro line or variables. Only the fields you pass change, and calls already in progress are unaffected. Two shortcuts edit one prompt section each: `call_purpose` replaces the **Task** section and `additional_info` replaces **FAQ Guidelines**. `custom_variables` replaces the whole list. `answers_inbound_calls: true` lets an outbound agent answer calls too; `false` turns that off and discards the answering side's own prompt and settings. Returns the updated configuration.
 
 ### `list_voices`
 
 Voices you can assign, each with a `preview_url`. Filter by `language` (for example `hi-IN`) and `gender` (`male` or `female`).
 
 ### Call settings and knowledge
-
-Not yet in ChatGPT: `get_call_settings`, `set_call_settings`, `list_knowledge_bases`, `set_agent_knowledge_bases` and `update_agent_version`.
 
 | Tool | What it does |
 | --- | --- |
