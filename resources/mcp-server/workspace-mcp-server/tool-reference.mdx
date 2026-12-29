@@ -11,7 +11,7 @@ related:
 
 import { RelatedTopics } from "/snippets/related-topics.mdx";
 
-The AI assistant picks tools for you; use this page to see what it can and cannot do in your workspace and to phrase requests it can act on. Every tool acts on the workspace whose [API key](/documentation/manage-account/api-key) you connected with, and IDs for agents, calls, numbers and voices always come from another tool's output.
+The AI assistant picks tools for you; use this page to see what it can and cannot do in your workspace and to phrase requests it can act on. Every tool acts on the active workspace among those you connected, and IDs for agents, calls, numbers and voices always come from another tool's output.
 
 Many agent tools take an optional `version`: a version ID or slug such as `v2` from `get_agent`'s `versions`. Leave it out to act on the live version ([Agent versions](/documentation/build-agents/test-and-improve/drafts-and-versions)).
 
@@ -20,6 +20,8 @@ Many agent tools take an optional `version`: a version ID or slug such as `v2` f
 ### `get_account_overview`
 
 The starting point, read-only, no inputs. Returns the workspace (name, currency, available credits, billing type), its phone numbers with a `usable_for_live_calls` flag, its agents, the last 30 days of call metrics, a `ready_to_call` verdict and suggested next steps.
+
+If you connected several workspaces, `list_workspaces` shows them and `switch_workspace` changes which one is active.
 
 ## Calls
 
@@ -87,9 +89,9 @@ Creates a ready-to-call voice agent from a plain-language brief. Ringg picks a v
 | --- | --- | --- |
 | `agent_name` | Yes | Up to 100 characters |
 | `call_purpose` | Yes | The brief, up to 3,000 characters: goal, questions to ask, how to handle objections, when to end. Becomes the main prompt. |
-| `agent_type` | No | `outbound` (default) or `inbound` |
-| `inbound_number_id` | For inbound | The phone number to attach |
-| `language` | No | Default `en-US`. One of `en-US`, `en-GB`, `en-AU`, `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `kn-IN`, `ms-MY`, `zh-CN`, `od-IN`, `pa-IN`, `my-MM` |
+| `agent_type` | No | `outbound` (default), `inbound`, `outbound_inbound` (places calls and answers its number) or `whatsapp` |
+| `inbound_number_id` | For `inbound` and `outbound_inbound` | The number to attach |
+| `language` | No | Default `en-US`. One of `en-US`, `en-GB`, `en-AU`, `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `kn-IN`, `ms-MY`, `zh-CN`, `od-IN`, `pa-IN`, `my-MM`, `ar-AE`, `ar-SA` |
 | `voice_id` | No | From `list_voices`; the language's default voice otherwise |
 | `intro_message` | No | The exact first line, up to 500 characters. Recommended: the generated one is generic. |
 | `custom_variables` | No | Extra placeholders, for example `["appointment_time", "order_id"]`. `callee_name` and `mobile_number` always exist. |
@@ -97,11 +99,22 @@ Creates a ready-to-call voice agent from a plain-language brief. Ringg picks a v
 
 ### `update_agent`
 
-Changes an agent's name, language, voice, intro line or variables. Only the fields you pass change, and calls already in progress are unaffected. Two shortcuts edit one prompt section each: `call_purpose` replaces the **Task** section and `additional_info` replaces **FAQ Guidelines**. `custom_variables` replaces the whole list. Returns the updated configuration.
+Changes an agent's name, language, voice, intro line or variables. Only the fields you pass change, and calls already in progress are unaffected. Two shortcuts edit one prompt section each: `call_purpose` replaces the **Task** section and `additional_info` replaces **FAQ Guidelines**. `custom_variables` replaces the whole list. `answers_inbound_calls: true` lets an outbound agent answer calls too; `false` turns that off and discards the answering side's own prompt and settings. Returns the updated configuration.
 
 ### `list_voices`
 
 Voices you can assign, each with a `preview_url`. Filter by `language` (for example `hi-IN`) and `gender` (`male` or `female`).
+
+### Call settings and knowledge
+
+| Tool | What it does |
+| --- | --- |
+| `get_call_settings`, `set_call_settings` | Read or change how an agent behaves on calls: interruption sensitivity, muting, noise filter, voicemail, maximum call length, calling hours and timezone, retries, voice speed, vocabulary, keypad input, caller IDs and outcome labels. Only what you pass changes. |
+| `get_idle_settings`, `set_idle_settings` | When the agent checks in after silence, what it says, and when it ends the call |
+| `list_knowledge_bases`, `set_agent_knowledge_bases` | List knowledge bases, and attach them to or detach them from a single-prompt agent |
+| `get_agent_analysis`, `upsert_analysis_fields`, `remove_analysis_fields` | The fields Ringg extracts after every call |
+| `set_agent_number` | Attaches a number to an agent, or detaches it |
+| `update_agent_version` | Changes a version's description. Which version takes live calls is set in the dashboard. |
 
 ## Prompt editing
 
@@ -134,8 +147,9 @@ These manage the [tools](/documentation/build-agents/customize-agent-behaviour/t
 | `upsert_api_tool` | Creates or updates an HTTP tool. Required: `agent_id`, `phase` (`pre_call`, `on_call` or `post_call`) and `tool_name`; creating also needs `url`. Only the fields you pass change. |
 | `upsert_function_tool` | Creates or updates a jq tool that transforms data without an HTTP call. Required: `agent_id`, `phase`, `tool_name` and `program` (a jq program). |
 | `remove_agent_tool` | Deletes an API or jq tool. Refused while the prompt still mentions it; built-in tools can't be removed. |
-| `test_api_tool` | Runs an API tool once against its real endpoint and shows the request, the raw response and the response after `response_jq`. It makes a real HTTP request. |
 | `test_jq` | Runs a jq expression on a sample object and returns the result or the error |
+
+To run an API tool against its real endpoint, use the **Test** button in the dashboard.
 
 Tool names may use letters, digits, `_` and `-`, up to 64 characters, and must be unique across phases. Header and query values that look like credentials are masked when read back; sending the masked value keeps the stored secret.
 
@@ -147,7 +161,7 @@ These build and edit [multi-prompt agents](/documentation/build-agents/agents/mu
 | --- | --- |
 | `get_flow_building_guide` | Returns the rules for node types, edges and conditions, how data moves between nodes, and what blocks publishing. Clients read it before designing a flow. |
 | `get_flow` | The full graph: nodes, edges with conditions, entry node, global settings and lint issues. Shows the draft when there is one. |
-| `create_flow_agent` | Creates a multi-prompt agent from nodes and edges in one call (up to 60 nodes). The design is checked first; `dry_run: true` only validates. The new agent goes live as `v1`. |
+| `create_flow_agent` | Creates a multi-prompt agent from nodes and edges in one call (up to 60 nodes). The design is checked first; `validate_only: true` only validates. The new agent goes live as `v1`. |
 | `upsert_flow_node` | Adds a node or changes an existing one. Changes go to a draft. |
 | `upsert_flow_edge` | Connects two nodes, or changes an edge's condition or transition message. Changes go to a draft. |
 | `delete_flow_node` | Removes a node and every edge touching it, in the draft |
@@ -156,6 +170,48 @@ These build and edit [multi-prompt agents](/documentation/build-agents/agents/mu
 | `discard_flow_draft` | Throws away all unpublished changes |
 
 Node types, as `get_flow_building_guide` defines them: `agent_node`, `speak_node`, `router_node`, `action_node`, `transfer_node` (terminal; hands the call to a number or <Tooltip tip="Session Initiation Protocol: the standard for connecting voice calls between phone systems.">SIP</Tooltip> target), `collect_node`, `keypad_menu_node`, `widget_node`, plus `start_node` and `end_node`.
+
+On-call tools of one node: `get_flow_node_tools`, `upsert_flow_node_tool`, `remove_flow_node_tool`.
+
+## Built-in and shared tools
+
+| Tool | What it does |
+| --- | --- |
+| `get_system_tools`, `upsert_system_tool`, `remove_system_tool` | Built-in tools such as Capture Code, call transfer and keypad input, on an agent or a flow node |
+| `list_workspace_tools`, `get_workspace_tool`, `upsert_workspace_tool`, `delete_workspace_tool` | The workspace's shared tool library. An update goes live on every agent that uses the tool. |
+| `attach_workspace_tool`, `detach_workspace_tool`, `update_workspace_tool_attachment` | Which agents use a shared tool, and their own values for it |
+| `get_widget`, `upsert_widget`, `edit_widget_block`, `remove_widget` | Web chat widgets an agent shows |
+
+## Campaigns
+
+| Tool | What it does |
+| --- | --- |
+| `create_campaign` | Uploads and checks contacts. Dials nothing; the campaign waits as a draft. |
+| `launch_campaign` | Schedules the draft. It places real, billable calls and can't be paused. |
+| `list_campaigns`, `get_campaign` | Status, schedule and progress |
+| `stop_campaign` | Cancels every call not yet placed. It can't be resumed; also stops workflow campaigns. |
+
+## Workflows
+
+Multi-step automations across calls, messages and waits. Edits go to a draft until you publish.
+
+| Tool | What it does |
+| --- | --- |
+| `get_workflow_building_guide` | The rules clients read before designing a workflow |
+| `list_workflows`, `get_workflow`, `create_workflow`, `update_workflow` | Find, read, create or change a workflow |
+| `upsert_workflow_node`, `delete_workflow_node`, `upsert_workflow_connection`, `delete_workflow_connection`, `get_workflow_node_inputs` | Edit the draft's steps and connections |
+| `publish_workflow` | Makes the draft live |
+| `run_workflow`, `start_workflow_campaign` | Run the published workflow for one contact or a list. Real calls and messages. |
+| `list_workflow_runs`, `get_workflow_run`, `get_workflow_funnel` | Follow runs and see where contacts drop off |
+| `set_workflow_start`, `set_workflow_outcome_labels` | How runs start, and the workspace's outcome labels |
+
+## WhatsApp
+
+| Tool | What it does |
+| --- | --- |
+| `get_whatsapp_setup`, `list_whatsapp_templates` | Connected numbers, their agents, and message templates |
+| `send_whatsapp_message` | Starts a conversation with an approved template. It messages a real person. |
+| `list_whatsapp_chats`, `get_whatsapp_chat` | Browse chats and read one in full |
 
 ## Resources
 
