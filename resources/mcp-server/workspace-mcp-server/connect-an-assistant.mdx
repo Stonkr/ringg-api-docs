@@ -1,7 +1,7 @@
 ---
 title: "Connect an AI assistant"
 sidebarTitle: "Connect an assistant"
-description: "Connect ChatGPT, Claude, Claude Code or another MCP client to your Ringg AI workspace by signing in with Google. No API key needed."
+description: "Connect ChatGPT, Claude, Claude Code, Cursor or another MCP client to your Ringg AI workspace by signing in with Google. No API key needed."
 "og:title": "Connect an AI assistant to the Ringg AI MCP server"
 ---
 
@@ -72,14 +72,35 @@ You sign in with Google on a Ringg page, choose which workspaces to connect, and
     Ask "Using Ringg, what agents do I have?" to check it.
   </Tab>
 
+  <Tab title="Cursor">
+    <Steps>
+      <Step title="Add the server">
+        Add Ringg to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in a project. If the file already lists other servers, add only the `ringg` entry.
+
+        ```json
+        {
+          "mcpServers": {
+            "ringg": {
+              "url": "https://mcp.ringg.ai/mcp"
+            }
+          }
+        }
+        ```
+      </Step>
+      <Step title="Sign in">
+        In Cursor's settings, open the MCP section and click **Connect** next to **ringg**. On the Ringg page, choose **Continue with Google**, select the workspaces to connect and allow access. If your browser asks to open Cursor, allow it.
+      </Step>
+      <Step title="Verify">
+        Ask Cursor "What's in my Ringg AI workspace?"
+        <Check>Cursor answers with your agents, numbers and credits.</Check>
+      </Step>
+    </Steps>
+  </Tab>
+
   <Tab title="Other MCP clients">
     Point the client at `https://mcp.ringg.ai/mcp` (Streamable HTTP) and let it sign in. It registers itself, so there is no client ID or secret to enter.
 
     The client must support MCP OAuth and return to a `localhost` address after sign-in, as Claude Code does. The server publishes what a client needs at `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource`.
-
-    <Warning>
-    Cursor can't connect yet: it returns to its own app address after sign-in, which the server does not accept at the moment.
-    </Warning>
 
     For scripts and services that run without a person signing in, use the [Ringg API](/api-reference/introduction/authentication) with your workspace API key instead of MCP.
   </Tab>
