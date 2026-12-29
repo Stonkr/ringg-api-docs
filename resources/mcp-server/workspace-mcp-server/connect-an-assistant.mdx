@@ -9,7 +9,7 @@ You sign in with Google on a Ringg page, choose which workspaces to connect, and
 
 ## Before you start
 
-- **A Ringg workspace you belong to.** Sign in with the Google account that was invited to it, and accept the invite in the dashboard first.
+- **A Ringg workspace you belong to.** Sign in with the Google account whose email you use in Ringg. If you were invited to the workspace, accept the invite in the dashboard first.
 - **For live calls:** credits, and [a phone number that can place live calls](/documentation/inventory/phone-numbers/buy-or-import-a-number). Ringg test numbers can't.
 - **The server for your region.** The steps below use India and global. For the UAE or Saudi Arabia, use [your region's URL](/resources/mcp-server/workspace-mcp-server/overview#server-url) instead.
 
@@ -19,7 +19,7 @@ You sign in with Google on a Ringg page, choose which workspaces to connect, and
   <Tab title="ChatGPT">
     <Steps>
       <Step title="Install the plugin">
-        In ChatGPT, open **Settings → Plugins** (some accounts show **Apps**), search for **Ringg AI** and install it. On a Business, Enterprise or Edu plan, an admin may have to enable it first.
+        In ChatGPT, open **Plugins** in the sidebar, search for **Ringg AI** and install it. On a Business, Enterprise or Edu plan, an admin may have to enable it first.
       </Step>
       <Step title="Sign in">
         Click **Connect**. On the Ringg page, choose **Continue with Google**, select the workspaces to connect and allow access.
@@ -78,7 +78,7 @@ You sign in with Google on a Ringg page, choose which workspaces to connect, and
     The client must support MCP OAuth and return to a `localhost` address after sign-in, as Claude Code does. The server publishes what a client needs at `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource`.
 
     <Warning>
-    Cursor and Windsurf can't connect at the moment: they return to their own app address after sign-in, which the server does not accept yet.
+    Cursor can't connect yet: it returns to its own app address after sign-in, which the server does not accept at the moment.
     </Warning>
 
     For scripts and services that run without a person signing in, use the [Ringg API](/api-reference/introduction/authentication) with your workspace API key instead of MCP.
@@ -101,7 +101,7 @@ If the call fails at once with a caller-ID error, pick a number the overview mar
 
 A sign-in lasts up to 30 days. After that, the client asks you to connect again.
 
-To disconnect, remove the plugin or connector in the client's settings. See [Revoking access](/resources/mcp-server/workspace-mcp-server/security-and-faq#revoking-access) for other ways.
+To disconnect, use the client's settings. To end access on Ringg's side too, see [Revoking access](/resources/mcp-server/workspace-mcp-server/security-and-faq#revoking-access).
 
 ## Next steps
 

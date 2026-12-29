@@ -22,7 +22,7 @@ API keys are not accepted, on the sign-in page or as a bearer token.
 
 | Data | Where | For how long |
 | --- | --- | --- |
-| Your Google sign-in token (encrypted) and the workspaces you chose | Ringg MCP server, tied to the connection | Until the connection is revoked or expires |
+| Your Google sign-in token (encrypted), Google account ID, Ringg user ID and the workspaces you chose | Ringg MCP server, tied to the connection | Until the connection is revoked or expires |
 | Connector registrations | Ringg MCP server | 30 days after last use |
 | Call, agent and workspace data | Your Ringg workspace, as always | Per your workspace's retention |
 
@@ -30,8 +30,8 @@ The MCP server does not log sign-in tokens or the contents of tool results.
 
 ## Revoking access
 
-- **Your own connection:** remove the plugin or connector in the client's settings.
-- **All your connections:** remove Ringg AI's access in your [Google Account](https://myaccount.google.com/connections).
+- **One connection:** disconnect it in the client's settings. The client stops using it, but some clients don't tell Ringg, so the sign-in can stay valid until it expires, 30 days at most. To be certain, use the next option.
+- **All your connections:** remove Ringg from the connected apps in your [Google Account](https://myaccount.google.com/connections).
 - **Someone else's:** remove them from the workspace in the Ringg dashboard.
 
 The last two take effect within about 15 minutes. Regenerating the workspace API key does not affect MCP connections.
@@ -47,13 +47,13 @@ The last two take effect within about 15 minutes. Regenerating the workspace API
 
 <AccordionGroup>
   <Accordion title="Which clients are supported?">
-    Any MCP client using Streamable HTTP. ChatGPT (the Ringg AI plugin), Claude.ai, Claude Desktop, Claude Code, and other MCP clients that support OAuth and return to a `localhost` address after sign-in. Cursor and Windsurf can't connect at the moment.
+    ChatGPT (the Ringg AI plugin), Claude.ai, Claude Desktop, Claude Code, and other MCP clients that support OAuth and return to a `localhost` address after sign-in. Cursor can't connect yet.
   </Accordion>
   <Accordion title="The sign-in page says the link expired.">
     Sign-in links work once, for ten minutes. Click **Connect** in the client to start again.
   </Accordion>
   <Accordion title="It says my Google account has no Ringg AI workspace.">
-    Sign in with the Google account that was invited, and accept the invite in the Ringg dashboard first. If your workspace is in the UAE or Saudi Arabia, connect to [that region's server](/resources/mcp-server/workspace-mcp-server/overview#server-url).
+    Sign in with the Google account whose email you use in Ringg. If you were invited to the workspace, accept the invite in the dashboard first. If your workspace is in the UAE or Saudi Arabia, connect to [that region's server](/resources/mcp-server/workspace-mcp-server/overview#server-url).
   </Accordion>
   <Accordion title="My connection stopped working.">
     Sign-ins last up to 30 days, so connect again. Connections made with an API key no longer work at all; [reconnect with Google](/resources/mcp-server/workspace-mcp-server/connect-an-assistant#if-you-connected-with-an-api-key-before).
