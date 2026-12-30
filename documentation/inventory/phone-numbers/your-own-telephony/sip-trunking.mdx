@@ -155,6 +155,7 @@ Ringg reads these headers from the inbound INVITE. All are optional except where
 | Header | Purpose | Example |
 | --- | --- | --- |
 | `X-Agent-ID` | Route directly to a specific AI agent | `11111111-2222-4333-8444-555555555555` |
+| `X-Agent-Version-Id` | Run a specific version of the agent the call routes to. See [Pinning an agent version](#pinning-an-agent-version) | `66666666-7777-4888-8999-000000000000` |
 | `X-Workspace-ID` | Identifies your Ringg workspace | `aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee` |
 | `X-CLIENT-ID` | Per-user lookup against your registered callees | `+919XXXXXXXXX` |
 | `X-Custom-Vars` | Key and value pairs injected into the conversation | `customer_name=Ravi Kumar&account_id=ACC-9910` |
@@ -192,6 +193,16 @@ flowchart TD
 | `X-Agent-ID` | Your platform already knows which agent should handle the call. Ringg routes straight to it and skips every lookup. |
 | `X-CLIENT-ID` | You registered the caller ahead of time as an [inbound callee](#inbound-callees). Ringg uses the agent and variables stored on that record. |
 | Dialled number | Neither header is present. Ringg takes the number from the To header or Request-URI and routes by that number's configuration in your workspace ([Attach a number](/documentation/inventory/phone-numbers/inbound-agent-number)). |
+
+### Pinning an agent version
+
+By default, the agent that answers runs its current version. To run a specific version instead, send its ID in `X-Agent-Version-Id`:
+
+```http
+X-Agent-Version-Id: 66666666-7777-4888-8999-000000000000
+```
+
+The header does not choose the agent: Ringg still picks the agent as described above, then runs the pinned version of it. The pin is used only when it is a published, non-archived version of that agent. A malformed ID, a draft, an archived version or another agent's version is ignored, and the call runs the agent's current version as if the header were not sent. The call is never rejected because of the pin.
 
 ## Passing context into the conversation
 
@@ -285,6 +296,25 @@ IP based is the simplest and recommended where your platform supports it.
 | REGISTER | Ringg registers to your platform on an interval with the credentials you supply, and your platform routes calls to that registration. |
 
 With digest or register, send the exact realm your platform challenges with when it differs from its hostname. A realm mismatch makes registration or authentication fail silently and retry indefinitely, with no calls connecting.
+
+### Headers Ringg sends
+
+Ringg adds these headers to every outbound INVITE, so you can match each call on your side to the call in Ringg.
+
+| Header | Value | Sent | Example |
+| --- | --- | --- | --- |
+| `X-Call-ID` | Ringg's call ID, the same ID used by the [call details API](/api-reference/monitoring/call-history/get-call-details) and in webhooks | On every outbound call | `01a2c622-fea0-70b1-877e-dd4747394696` |
+| `X-CLIENT-ID` | The call's `user_id` variable, for example a `user_id` column in the campaign CSV | Only when the call has a `user_id` | `+966XXXXXXXXX` |
+
+`X-CLIENT-ID` carries the same identifier Ringg matches against on [inbound](#custom-sip-headers), so one ID can follow a customer in both directions. Ringg sends it only when the value is up to 64 characters of letters, digits, `+`, `.`, `_` and `-`; any other value is left out of the INVITE.
+
+Example INVITE:
+
+```http
+INVITE sip:+966XXXXXXXXX@your-sbc.example.com SIP/2.0
+X-Call-ID: 01a2c622-fea0-70b1-877e-dd4747394696
+X-CLIENT-ID: +966XXXXXXXXX
+```
 
 ## Call transfer with SIP REFER
 
