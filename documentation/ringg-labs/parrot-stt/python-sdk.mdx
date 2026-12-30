@@ -288,8 +288,8 @@ Open a streaming session, send audio chunks, and receive transcript events. Use 
 | `encoding` | `"int16"` | `int16`, `linear16`, `float32`, or `int32`. Audio must be raw mono PCM with no file header. |
 | `language` | `"hi"` | Language hint: `"hi"` or `"en"`. |
 | `mode` | `"stream"` | `"stream"` or `"on_final"`. See below. |
-| `vad_tail_sil_ms` | `200` | Server <Tooltip tip="Voice activity detection: how the agent decides the caller has started or stopped speaking.">VAD</Tooltip> tail silence in ms: how long a pause ends a segment. |
-| `vad_confidence` | `0.55` | Server VAD confidence threshold. |
+| `vad_tail_sil_ms` | `200` | Server <Tooltip tip="Voice activity detection: how the agent decides the caller has started or stopped speaking.">VAD</Tooltip> tail silence in ms: how long a pause ends a segment. Accepted range is 100 to 2000; a value outside it runs at the nearest limit. |
+| `vad_confidence` | `0.55` | Server VAD confidence threshold, from 0.2 to 1.0. A lower value is more sensitive to quiet speech and to noise. A value below 0.2 runs at 0.2; a value above 1.0 is rejected. |
 | `enable_cap_punc` | `True` | Capitalization / punctuation. |
 | `accept_client_vad_events` | `False` | Enables `start_speaking()` / `stop_speaking()`. Only applies in `on_final` mode. |
 | `api_key` | `None` | Per-stream API key override. |
