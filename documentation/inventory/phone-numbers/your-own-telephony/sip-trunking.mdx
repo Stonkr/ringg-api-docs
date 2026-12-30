@@ -306,7 +306,7 @@ Ringg adds these headers to every outbound INVITE, so you can match each call on
 | `X-Call-ID` | Ringg's call ID, the same ID used by the [call details API](/api-reference/monitoring/call-history/get-call-details) and in webhooks | On every outbound call | `01a2c622-fea0-70b1-877e-dd4747394696` |
 | `X-CLIENT-ID` | The call's `user_id` variable, for example a `user_id` column in the campaign CSV | Only when the call has a `user_id` | `cust10293` |
 
-`X-CLIENT-ID` carries the same identifier Ringg matches against on [inbound](#custom-sip-headers), so one ID can follow a customer in both directions. Use alphanumeric characters (letters and digits) for the `user_id`, up to 64 characters. A `user_id` with spaces or other special characters is not sent.
+`X-CLIENT-ID` carries the same identifier Ringg matches against on [inbound](#custom-sip-headers), so one ID can follow a customer in both directions. Use alphanumeric characters (letters and digits) for the `user_id`, up to 64 characters. Avoid spaces and special characters.
 
 Example INVITE:
 
