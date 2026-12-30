@@ -304,16 +304,16 @@ Ringg adds these headers to every outbound INVITE, so you can match each call on
 | Header | Value | Sent | Example |
 | --- | --- | --- | --- |
 | `X-Call-ID` | Ringg's call ID, the same ID used by the [call details API](/api-reference/monitoring/call-history/get-call-details) and in webhooks | On every outbound call | `01a2c622-fea0-70b1-877e-dd4747394696` |
-| `X-CLIENT-ID` | The call's `user_id` variable, for example a `user_id` column in the campaign CSV | Only when the call has a `user_id` | `cust-10293` |
+| `X-CLIENT-ID` | The call's `user_id` variable, for example a `user_id` column in the campaign CSV | Only when the call has a `user_id` | `cust10293` |
 
-`X-CLIENT-ID` carries the same identifier Ringg matches against on [inbound](#custom-sip-headers), so one ID can follow a customer in both directions. The value must be 1 to 64 characters of letters, digits, `.`, `_` and `-` only. A `user_id` with any other character (for example `+`, a space or `@`) is not sent.
+`X-CLIENT-ID` carries the same identifier Ringg matches against on [inbound](#custom-sip-headers), so one ID can follow a customer in both directions. Use alphanumeric characters (letters and digits) for the `user_id`, up to 64 characters. A `user_id` with spaces or other special characters is not sent.
 
 Example INVITE:
 
 ```http
 INVITE sip:+966XXXXXXXXX@your-sbc.example.com SIP/2.0
 X-Call-ID: 01a2c622-fea0-70b1-877e-dd4747394696
-X-CLIENT-ID: cust-10293
+X-CLIENT-ID: cust10293
 ```
 
 ## Call transfer with SIP REFER
