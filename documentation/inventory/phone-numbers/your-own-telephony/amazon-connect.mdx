@@ -52,12 +52,13 @@ You also need one spare **test phone number** on the instance and an AWS adminis
 
 ## Step 1: Get your agent's endpoint URL from Ringg
 
-Ringg's team sends you a WebSocket URL for each Ringg agent that should answer calls, and a token for Connect to send with every connection.
+Ringg's team sends you a WebSocket URL for each Ringg agent that should answer calls. Connect also needs a token for the integration's `API_KEY` auth.
 
 | What | Example |
 | - | - |
 | Endpoint URL | `wss://<ringg-host>/pc/v1/amazon-connect/ws?agent_id=00000000-0000-4000-8000-000000000110&region=in` |
-| Token | A random secret you store in AWS Secrets Manager in Step 3 |
+| Region | `region=in` (India), `region=ksa` (Saudi Arabia) or `region=uae` (UAE): the Ringg region your workspace is in. Without it, India is used. |
+| Token | A long random secret, for example from `openssl rand -hex 32`, that you store in AWS Secrets Manager in Step 3 |
 
 The URL decides which Ringg agent answers, so each Ringg agent gets its own URL and its own external AI agent in Connect. Copy the URL in full, including everything after `?`.
 
@@ -80,12 +81,12 @@ The URL decides which Ringg agent answers, so each Ringg agent gets its own URL 
 
 ## Step 3: Store the token in AWS Secrets Manager
 
-Amazon Connect sends the token to Ringg on every connection. Store it in Secrets Manager, encrypted with a **customer-managed** KMS key (not `aws/secretsmanager`):
+Amazon Connect sends the token with every connection. Store it in Secrets Manager, encrypted with a **customer-managed** KMS key (not `aws/secretsmanager`):
 
 ```bash
 aws kms create-key --region <your-region> --description "Ringg AI integration"
 aws secretsmanager create-secret --region <your-region> --name ringg-ai-token \
-  --kms-key-id <key-id> --secret-string "<token from Ringg>"
+  --kms-key-id <key-id> --secret-string "<your token>"
 ```
 
 * The key policy must let Amazon Connect decrypt the secret.
@@ -169,7 +170,7 @@ To roll back, set the test number's flow back to its previous flow. When you go 
 | Recording, transcript, analysis | Yes, recorded by Ringg |
 | Ending the call | When the agent ends the call, Connect follows the flow's **Complete** path |
 | Handing the caller to a person | The agent's [Call Transfer](/documentation/build-agents/customize-agent-behaviour/tools/system-tools#call-transfer) tool returns the call to the flow's **Escalate** path, for example **Transfer to queue**. The transfer target set in Ringg is not used. |
-| If Ringg drops mid-call | Connect follows the flow's **Error** branch |
+| If Ringg drops mid-call | The call ends on Ringg's side and Connect follows the flow's **Error** branch |
 | Keypad input (DTMF) from the caller | No |
 | Caller's phone number in the agent | Not yet. The Connect contact ID is available to prompts and tools as `amazon_connect_contact_id`. |
 
@@ -193,6 +194,7 @@ Usage is billed to your AWS account at AWS's pricing:
 | The call goes straight to the **Error** branch | The Access URL is wrong or incomplete (copy everything after `?`), or the external AI agent is not the **Self Service** default. |
 | The caller hears Connect's own bot instead of the Ringg agent | The bot's only intent is not `AMAZON.QInConnectIntent`, or the locale's speech model is not Nova Sonic speech-to-speech. |
 | The flow can't select the AI agent | The security profile does not allow the application, or the AI agent version is not published. |
+| The call reaches the wrong Ringg region, or the agent is not found | The Access URL's `region` does not match your workspace's region (`in`, `ksa` or `uae`). |
 | The wrong Ringg agent answers | The Access URL carries another agent's `agent_id`. Each Ringg agent needs its own URL and external AI agent. |
 | Asking for a person ends the call instead | The orchestrator lacks the **Escalate** tool, or **Check contact attributes** has no **Escalate** branch. |
 
